@@ -238,6 +238,7 @@ node; the `-static` one sets the address you choose instead.
 | Catalyst 8000V | `c8000v-first-boot`, `c8000v-first-boot-static` (skips the setup dialog + autoinstall) | `password-complex` |
 | Cisco FTD | `ftd-first-boot`, `ftd-first-boot-static` | `password-complex` |
 | Cisco FMC | `fmc-first-boot`, `fmc-first-boot-static` | `password-complex` |
+| OpenWrt (labber gateway) | `labber-gateway-first-boot` -- run by Settings -> Lab mgmt network -> deploy gateway; see [MGMT-NETWORK.md](MGMT-NETWORK.md) | generated per deploy |
 
 Notes:
 

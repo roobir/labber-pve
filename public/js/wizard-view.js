@@ -60,9 +60,12 @@
     for (const block of linksListEl.children) {
       const linkName = block.querySelector('.wizard-link-name').value.trim() || '(unnamed link)';
       const isExternal = block.querySelector('.wizard-link-external').checked;
-      const bridgeLabel = isExternal
-        ? block.querySelector('.wizard-link-bridge-select').value || '(no bridge chosen)'
-        : 'auto-provisioned bridge';
+      const managedCb = block.querySelector('.wizard-link-managed');
+      const bridgeLabel = managedCb && managedCb.checked
+        ? 'managed lab network (DHCP-reserved)'
+        : isExternal
+          ? block.querySelector('.wizard-link-bridge-select').value || '(no bridge chosen)'
+          : 'auto-provisioned bridge';
       for (const erow of block.querySelectorAll('.wizard-endpoints > .wizard-row')) {
         const node = erow.querySelector('.wizard-endpoint-node').value;
         const iface = erow.querySelector('.wizard-endpoint-iface').value;

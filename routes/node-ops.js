@@ -1,3 +1,6 @@
+// Per-node operations on a deployed lab (dashboard node cards): guest-agent
+// IP detection, saving a mgmt IP, SMBIOS UUID / MAC identity (view, pin,
+// anchor) and power. Whole-lab power is routes/lab-power.js.
 const express = require('express');
 const labManager = require('../lib/lab-manager');
 const proxmox = require('../lib/proxmox-client');

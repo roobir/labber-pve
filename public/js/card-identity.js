@@ -10,7 +10,7 @@
   // may not match a pin (e.g. right after a hand-edit of the YAML, before
   // the next deploy actually applies it).
   function loadIdentityPanel(container, labFile, nodeName) {
-    container.innerHTML = '<span class="dim" style="font-size:0.72rem">loading identity...</span>';
+    container.innerHTML = '<span class="dim" style="font-size:0.75rem">loading identity...</span>';
     fetch(`/api/labs/${encodeURIComponent(labFile)}/nodes/${encodeURIComponent(nodeName)}/identity`)
       .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
       .then(({ ok, body }) => {

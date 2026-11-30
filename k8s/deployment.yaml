@@ -19,6 +19,12 @@ spec:
       labels:
         app: labber-pve
     spec:
+      # labber-pve talks to Proxmox, never to the Kubernetes API -- no token.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: labber-pve
           image: ghcr.io/roobir/labber-pve:latest # pin to a real :<commit-sha> or version tag in production
@@ -44,7 +50,9 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
-            readOnlyRootFilesystem: false # npm/node needs to write to a couple of paths; not worth the extra effort to lock this down further for a single-tenant homelab/office tool
+            # Everything the app saves (labs, config, uploads) goes to /labs;
+            # the image itself is never written to at runtime.
+            readOnlyRootFilesystem: true
       volumes:
         - name: labs
           persistentVolumeClaim:

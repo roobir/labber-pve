@@ -1,0 +1,15 @@
+# Keep the build context to what the Dockerfile actually copies: no local
+# node_modules (npm ci installs a clean set), no git history, no lab data.
+.git
+.forgejo
+.github
+node_modules
+labs
+test
+docs
+tools
+k8s
+*.md
+.env
+.env.*
+npm-debug.log*

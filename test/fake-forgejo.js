@@ -86,6 +86,23 @@ function createFakeForgejo({ token = 'good-token', owner = 'home', repo = 'lab-b
       return [200, { sha: m[1], tree: slice, page, total_count: all.length, truncated: all.length > page * perPage }];
     }
     if (u.pathname === `${base}/contents` && method === 'POST') return change(body);
+    // Reads for restore: commit history of a folder, and blobs.
+    if (u.pathname === `${base}/commits` && method === 'GET') {
+      const folder = `${u.searchParams.get('path')}/`;
+      const out = [];
+      for (let at = branches.get(u.searchParams.get('sha')); at; at = commits.get(at).parent) {
+        const c = commits.get(at);
+        if (Object.keys(c.files).some((p) => p.startsWith(folder))) out.push({ sha: at, created: '2026-11-30T10:00:00Z', commit: { message: c.message, author: { date: '2026-11-30T10:00:00Z' } } });
+      }
+      return [200, out];
+    }
+    if ((m = new RegExp(`^${base}/git/blobs/(\\w+)$`).exec(u.pathname)) && method === 'GET') {
+      for (const c of commits.values()) {
+        const hit = Object.values(c.files).find((content) => blobId(content, 'sha1') === m[1]);
+        if (hit !== undefined) return [200, { content: Buffer.from(hit).toString('base64'), encoding: 'base64' }];
+      }
+      return [404, { message: 'blob not found' }];
+    }
     return [404, { message: `fake: no route ${method} ${u.pathname}` }];
   }
 

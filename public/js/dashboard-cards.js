@@ -27,7 +27,7 @@
 
     el.innerHTML = `
       <div class="card-top">
-        <span class="dot ${running ? 'running' : ''}"></span>
+        <span class="dot ${running ? 'running' : ''}" role="img" title="${escapeHtml(node.status || 'unknown')}" aria-label="${escapeHtml(node.status || 'unknown')}"></span>
         <span class="card-name">${escapeHtml(nodeName)}</span>
       </div>
       <div class="card-meta">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}</div>
@@ -102,7 +102,10 @@
         const webItem = document.createElement('button');
         webItem.type = 'button';
         webItem.textContent = 'web ui';
-        webItem.addEventListener('click', () => window.open(`https://${formatHostPort(node.mgmtIp, Number(node.mgmtPort) || 443)}/`, '_blank'));
+        // A node on the labber-managed lab network isn't reachable from a browser
+        // directly; its https forward on the gateway is (when forwards are on).
+        const viaGateway = node.managed && node.managed.access.https && (Number(node.mgmtPort) || 443) === 443 ? node.managed.access.https : null;
+        webItem.addEventListener('click', () => window.open(`https://${viaGateway || formatHostPort(node.mgmtIp, Number(node.mgmtPort) || 443)}/`, '_blank'));
         access.menu.appendChild(webItem);
 
         // Only offered once a GUI domain is configured *and* this node has
@@ -163,6 +166,7 @@
 
     wrap.innerHTML = `<div class="lab-group-title">lab: <span class="lab-group-name">${escapeHtml(labName)}</span></div>`;
     wrap.appendChild(reservationBar(labFile, labStatus.reservation));
+    wrap.appendChild(window.LabActions.bar(labFile, labStatus)); // start all / stop all / open in editor
 
     const cardGrid = document.createElement('div');
     cardGrid.className = 'grid';

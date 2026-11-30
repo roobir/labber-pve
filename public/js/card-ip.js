@@ -10,6 +10,14 @@
   // the manual field either way, detect is just a shortcut when it happens
   // to work. Rendered into the card's own .card-ip container so it can be
   // re-rendered independently on save without rebuilding the whole card.
+  // Nodes on the labber-managed lab network: say so, and list the gateway's
+  // outside addresses for ssh / https / http when port forwards are on.
+  function managedLine(node) {
+    if (!node.managed) return '';
+    const access = Object.entries(node.managed.access || {}).map(([svc, where]) => `<div>${svc}: ${escapeHtml(where)}</div>`).join('');
+    return `<div class="dim card-managed" style="font-size:0.75rem;">managed network${access ? '' : ' -- reach it via web rp / relay'}${access}</div>`;
+  }
+
   function renderIpControl(container, labFile, nodeName, node) {
     if (node.mgmtIp) {
       container.innerHTML = `
@@ -17,6 +25,7 @@
           <span>ip: ${escapeHtml(node.mgmtIp)}:${Number(node.mgmtPort) || 443}</span>
           <button type="button" class="card-ip-change">change</button>
         </span>
+        ${managedLine(node)}
       `;
       container.querySelector('.card-ip-change').addEventListener('click', () => renderIpForm(container, labFile, nodeName, node));
       return;

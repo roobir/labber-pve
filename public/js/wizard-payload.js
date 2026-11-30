@@ -54,7 +54,12 @@
         endpoints.push({ node, interface: iface });
       }
 
-      if (block.querySelector('.wizard-link-external').checked) {
+      const managedCb = block.querySelector('.wizard-link-managed');
+      if (managedCb && managedCb.checked) {
+        if (endpoints.length < 1) throw new Error(`link "${linkName}" needs at least 1 endpoint (each node's management interface, usually net0)`);
+        if (links.some((l) => l.managed)) throw new Error('only one link can use the managed lab network -- put every management interface on the same link');
+        links.push({ name: linkName, managed: true, endpoints });
+      } else if (block.querySelector('.wizard-link-external').checked) {
         const bridge = block.querySelector('.wizard-link-bridge-select').value;
         if (!bridge) throw new Error(`link "${linkName}" is external but no bridge exists to pick -- create one first`);
         if (endpoints.length < 1) throw new Error(`link "${linkName}" needs at least 1 endpoint (which interface attaches to ${bridge})`);

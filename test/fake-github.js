@@ -21,7 +21,7 @@ function createFakeGitHub({ token = 'good-token', owner = 'NetSec', repo = 'labb
   function commitTo(branch, files, message) {
     const parent = refs.get(branch);
     const tree = put({ type: 'tree', files });
-    const commit = put({ type: 'commit', tree, parents: parent ? [parent] : [], message });
+    const commit = put({ type: 'commit', tree, parents: parent ? [parent] : [], message, date: new Date().toISOString() });
     refs.set(branch, commit);
     return commit;
   }
@@ -36,6 +36,23 @@ function createFakeGitHub({ token = 'good-token', owner = 'NetSec', repo = 'labb
     }
     if (url.startsWith(`${base}/git/`) && refs.size === 0) return [409, { message: 'Git Repository is empty.' }];
     let m;
+    // Reads for restore: commit history of a folder, a recursive tree, blobs.
+    if (url.startsWith(`${base}/commits?`) && method === 'GET') {
+      const q = new URL(url, 'http://x').searchParams;
+      const out = [];
+      for (let at = refs.get(decodeURIComponent(q.get('sha'))); at; at = objects.get(at).parents[0]) {
+        const c = objects.get(at);
+        if (Object.keys(treeFiles(c.tree)).some((p) => p.startsWith(`${q.get('path')}/`))) out.push({ sha: at, commit: { message: c.message, author: { date: c.date } } });
+      }
+      return [200, out];
+    }
+    if ((m = /\/git\/trees\/(\w+)\?recursive=true$/.exec(url)) && method === 'GET') {
+      const tree = Object.entries(treeFiles(m[1])).map(([p, content]) => ({ path: p, type: 'blob', sha: put({ type: 'blob', content }) }));
+      return [200, { sha: m[1], tree, truncated: false }];
+    }
+    if ((m = /\/git\/blobs\/(\w+)$/.exec(url)) && method === 'GET') {
+      return [200, { content: Buffer.from(objects.get(m[1]).content).toString('base64'), encoding: 'base64' }];
+    }
     if ((m = /\/git\/ref\/heads\/(.+)$/.exec(url)) && method === 'GET') {
       if (m[1].includes('%2F')) return [404, { message: 'Not Found' }]; // GitHub wants the slash as is
       const at = refs.get(decodeURIComponent(m[1]));
@@ -58,7 +75,7 @@ function createFakeGitHub({ token = 'good-token', owner = 'NetSec', repo = 'labb
       return [201, { sha: put({ type: 'tree', files }) }];
     }
     if (url === `${base}/git/commits` && method === 'POST') {
-      return [201, { sha: put({ type: 'commit', tree: body.tree, parents: body.parents, message: body.message }) }];
+      return [201, { sha: put({ type: 'commit', tree: body.tree, parents: body.parents, message: body.message, date: new Date().toISOString() }) }];
     }
     if ((m = /\/git\/refs\/heads\/(.+)$/.exec(url)) && method === 'PATCH') {
       const branch = decodeURIComponent(m[1]);

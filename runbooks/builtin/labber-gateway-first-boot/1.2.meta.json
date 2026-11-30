@@ -1,0 +1,6 @@
+{
+  "status": "draft",
+  "createdBy": "built-in",
+  "description": "Configure a fresh OpenWrt VM as the labber gateway over the serial console: static upstream, lab LAN + DHCP, key-only SSH from labber only, no DHCP or NAT towards upstream; reads the SSH host key for pinning.",
+  "changelog": "Presses Enter every 5s until a real root@host shell prompt appears before typing anything: in 1.1 the activation Enter was lost and the first command was eaten as the activation key (OpenWrt 25.12.6)."
+}

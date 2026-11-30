@@ -22,6 +22,7 @@ const { attachHeartbeat } = require('./lib/ws-heartbeat');
 
 const { buildLabsRoutes } = require('./routes/labs');
 const { buildNodeOpsRoutes } = require('./routes/node-ops');
+const { buildLabPowerRoutes } = require('./routes/lab-power');
 const { buildSettingsRoutes } = require('./routes/settings');
 const { buildBridgesStoragesRoutes } = require('./routes/bridges-storages');
 const { buildTemplatesRoutes } = require('./routes/templates');
@@ -36,6 +37,10 @@ const { buildTemplateCatalogRoutes } = require('./routes/template-catalog');
 const { buildAuditRoutes } = require('./routes/audit');
 const { buildLabTransferRoutes } = require('./routes/lab-transfer');
 const { buildBackupRoutes } = require('./routes/backup');
+const { buildBackupRestoreRoutes } = require('./routes/backup-restore');
+const { buildMgmtNetRoutes } = require('./routes/mgmt-net');
+const { buildMgmtNetDataRoutes } = require('./routes/mgmt-net-data');
+const mgmtLeases = require('./lib/mgmt-net/leases');
 const backupSchedule = require('./lib/backup/schedule');
 const { auditMiddleware } = require('./lib/audit/middleware');
 const { sameOriginGuard, crossSiteReason } = require('./lib/same-origin');
@@ -93,6 +98,9 @@ const vendorDir = (pkg) => path.join(__dirname, 'node_modules', pkg);
 app.use('/vendor/xterm', express.static(vendorDir('@xterm/xterm'), { index: false, maxAge: '7d' }));
 app.use('/vendor/xterm-addon-fit', express.static(vendorDir('@xterm/addon-fit'), { index: false, maxAge: '7d' }));
 app.use('/vendor/cytoscape', express.static(vendorDir('cytoscape/dist'), { index: false, maxAge: '7d' }));
+// The UI font, served from labber itself (pinned @fontsource package): no
+// call to Google Fonts on every page view, and it works with no internet.
+app.use('/vendor/jetbrains-mono', express.static(vendorDir('@fontsource/jetbrains-mono'), { index: false, maxAge: '7d' }));
 
 app.get('/login', (req, res) => {
   if (isAuthed(req)) return res.redirect('/');
@@ -112,6 +120,7 @@ app.get('/', (req, res) => {
 // labber-pve full-review plan's file-size pass for the rationale.
 app.use(buildLabsRoutes({ requireAuth, getStats }));
 app.use(buildNodeOpsRoutes({ requireAuth }));
+app.use(buildLabPowerRoutes({ requireAuth }));
 app.use(buildSettingsRoutes({ requireAuth }));
 app.use(buildBridgesStoragesRoutes({ requireAuth }));
 app.use(buildTemplatesRoutes({ requireAuth, labsDir: LABS_DIR }));
@@ -126,6 +135,9 @@ app.use(buildTemplateCatalogRoutes({ requireAuth }));
 app.use(buildAuditRoutes({ requireAuth }));
 app.use(buildLabTransferRoutes({ requireAuth }));
 app.use(buildBackupRoutes({ requireAuth }));
+app.use(buildBackupRestoreRoutes({ requireAuth }));
+app.use(buildMgmtNetRoutes({ requireAuth }));
+app.use(buildMgmtNetDataRoutes({ requireAuth }));
 
 // Unauthenticated, gated by its own enabled toggle -- see lib/public-routes.js.
 app.use(buildPublicRoutes({ apiSettings, getStats }));
@@ -209,4 +221,5 @@ server.listen(PORT, () => {
 });
 
 guiProxy.start();
+mgmtLeases.start(); // Settings -> Lab management network: lease/health poll, idle unless the gateway is deployed
 backupSchedule.start(); // Settings -> Backup's monthly / weekly backups (lib/backup/schedule.js)

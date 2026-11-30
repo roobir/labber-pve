@@ -5,12 +5,24 @@
 # dependency here is plain JavaScript (no native addons), and it avoids running
 # Node under QEMU when cross-building the arm64 image, which is slow and has
 # crashed with "Illegal instruction" on CI runners.
-FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24.22.3-alpine AS build
 
 WORKDIR /app
 
+# --omit=optional: the only optional packages are ssh2's native speed-up
+# (cpu-features, nan, buildcheck); ssh2 runs without them, and their bundled
+# C++ sources carry upstream CI Dockerfiles that image scanners flag.
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --omit=optional --ignore-scripts
+
+# ssh2 (the labber gateway's SSH client) publishes its test suite, whose
+# fixtures are real private keys; they and its examples/CI files are never
+# loaded, so they are removed -- and the build refuses ANY private-key file
+# left anywhere in node_modules.
+RUN rm -rf node_modules/ssh2/test node_modules/ssh2/examples node_modules/ssh2/.github && \
+    if grep -rlE -- '^-----BEGIN [A-Z ]*PRIVATE KEY-----$' node_modules; then \
+      echo "private key file(s) above found in node_modules" >&2; exit 1; \
+    fi
 
 COPY server.js ./
 COPY lib ./lib
@@ -28,7 +40,7 @@ RUN mkdir -p /labs/.state && \
 
 # Final image: just the files above (ownership and permissions are carried
 # over by COPY), so there is no RUN step left to emulate on another platform.
-FROM node:24.22.1-alpine
+FROM node:24.22.3-alpine
 
 WORKDIR /app
 

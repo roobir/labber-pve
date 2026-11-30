@@ -1,5 +1,5 @@
-// One link block of the new-lab wizard (name, external bridge picker, its
-// endpoints). Exposes window.WizardLinks.add.
+// One link block of the new-lab wizard (name, external bridge picker or the
+// managed lab network, its endpoints). Exposes window.WizardLinks.add.
 (function () {
   const { els, refreshEndpointNodeSelects, renderNicSummary } = window.WizardView;
   const { linksListEl } = els;
@@ -15,6 +15,7 @@
       <div class="wizard-link-top">
         <input type="text" class="wizard-link-name" placeholder="link${idx}" value="link${idx}" />
         <label><input type="checkbox" class="wizard-link-external" /> external (reuse existing bridge)</label>
+        <label class="wizard-link-managed-wrap${window.WizardView.state.managed ? '' : ' hidden'}"><input type="checkbox" class="wizard-link-managed" /> managed lab network (labber gateway)</label>
         <select class="wizard-link-bridge-select hidden"></select>
         <button type="button" class="wizard-link-bridge-new-btn hidden">+ new bridge</button>
         <button type="button" class="wizard-row-remove">remove link</button>
@@ -30,6 +31,8 @@
     `;
 
     const externalCb = block.querySelector('.wizard-link-external');
+    const managedCb = block.querySelector('.wizard-link-managed');
+    const nameInput = block.querySelector('.wizard-link-name');
     const bridgeSelect = block.querySelector('.wizard-link-bridge-select');
     const bridgeNewBtn = block.querySelector('.wizard-link-bridge-new-btn');
     const bridgeCreateEl = block.querySelector('.wizard-link-bridge-create');
@@ -49,6 +52,17 @@
       if (!externalCb.checked) bridgeCreateEl.classList.add('hidden');
     }
     externalCb.addEventListener('change', () => {
+      if (externalCb.checked) managedCb.checked = false;
+      syncExternal();
+      renderNicSummary();
+    });
+    // Managed and external are exclusive: a managed link uses the gateway's
+    // lab bridge from Settings. An untouched default name becomes "mgmt".
+    managedCb.addEventListener('change', () => {
+      if (managedCb.checked) {
+        externalCb.checked = false;
+        if (/^link\d+$/.test(nameInput.value.trim())) nameInput.value = 'mgmt';
+      }
       syncExternal();
       renderNicSummary();
     });

@@ -59,7 +59,7 @@
             <button type="button" class="term-refresh" title="refresh">&#8635;</button>
             <button type="button" class="gui-maximize" title="maximize / restore">&#9723;</button>
             <button type="button" class="gui-popout" title="open in a new tab (still through the proxy)">&#8599;</button>
-            <button type="button" class="term-close" title="close">&times;</button>
+            <button type="button" class="term-close" title="close" aria-label="close">&times;</button>
           </div>
         </div>
         <div class="gui-error labs-message" style="padding: 0 0.8rem;"></div>

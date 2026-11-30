@@ -175,6 +175,7 @@
         WindowManager.notify('templates', msg, false);
         stopPolling();
         setEditingEnabled(true);
+        window.SettingsTemplates.renderTemplateRows(); // the new version shows in the list above
       } else if (job.status === 'awaiting-install') {
         const msg = `vmid ${job.vmid} is running the installer -- open its console, finish the install, shut it down, then finalize below`;
         setMessage(msg);
@@ -209,6 +210,7 @@
       if (body.isoWarning) setMessage(body.isoWarning, true);
       else setMessage(body.removedIso ? `${done}; installer ISO removed` : done);
       finalizeRow.classList.add('hidden');
+      window.SettingsTemplates.renderTemplateRows();
     } catch (err) {
       setMessage(err.message, true);
     } finally {
@@ -380,6 +382,7 @@
     hwRow.classList.add('hidden');
     form.reset();
     loadKinds();
+    window.SettingsTemplates.renderTemplateRows(); // golden templates list at the top of this window
   }
 
   function close() {

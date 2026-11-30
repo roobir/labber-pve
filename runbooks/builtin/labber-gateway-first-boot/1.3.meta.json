@@ -1,0 +1,6 @@
+{
+  "status": "draft",
+  "createdBy": "built-in",
+  "description": "Configure a fresh OpenWrt VM as the labber gateway over the serial console: static upstream, lab LAN + DHCP, key-only SSH from labber only, no DHCP or NAT towards upstream; reads the SSH host key for pinning.",
+  "changelog": "SSH listens on all addresses (firewall-restricted) instead of binding to wan, which is still link-down when dropbear restarts during first boot; console check proves port 22 is listening."
+}

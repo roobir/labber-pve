@@ -33,6 +33,13 @@ lib/
                             or push-forgejo.js (change-files API), git-api.js (REST client +
                             server detection), schedule.js, health.js, run.js, settings.js
                             (see docs/BACKUP.md)
+  mgmt-net/             -- managed lab management network (docs/MGMT-NETWORK.md): settings(-schema),
+                            gateway-vm/-deploy/-runbook-deps/-test (OpenWrt VM lifecycle),
+                            ssh-connection + ubus (pinned-key SSH, uci/ubus commands),
+                            openwrt-config + gateway-sync (lbr_ sections, minimal batch),
+                            reservations, leases (poll + events), tunnel-agent (web rp / relay /
+                            runbook HTTP through the gateway), lab-schema + lab-hooks (managed
+                            links in deploy/update/destroy), migrate, access, events, jobs
   lab-transfer.js       -- lab export (exact / clean copy) and import as a new lab
   lab-import-check.js   -- what an imported lab needs that this labber lacks
 runbooks/builtin/       -- runbooks shipped in the image, seeded into app storage on boot

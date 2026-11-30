@@ -151,6 +151,8 @@
       const dotEl = document.createElement('span');
       dotEl.className = `dot${dot.cls ? ` ${dot.cls}` : ''}`;
       dotEl.title = dot.title;
+      dotEl.setAttribute('role', 'img');
+      dotEl.setAttribute('aria-label', dot.title || 'not deployed');
       item.appendChild(dotEl);
       item.appendChild(document.createTextNode(name));
       // A CSS marker (not text), so the item's textContent stays the bare lab name
@@ -160,6 +162,7 @@
         item.title = window.Reservations.summary(reservation).replace(/^reserved/, 'Reserved');
       }
       item.addEventListener('click', () => selectLab(name, item));
+      window.Keyboard.asButton(item);
       listEl.appendChild(item);
     }
   }

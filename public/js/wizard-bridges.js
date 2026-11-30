@@ -10,11 +10,29 @@
   // instead of typed blind into a text box.
   async function loadBridges() {
     try {
-      state.bridges = await (await fetch('/api/bridges')).json();
+      const list = await (await fetch('/api/bridges')).json();
+      state.bridges = Array.isArray(list) ? list : []; // an error reply (Proxmox unreachable) is not a list
     } catch (err) {
       state.bridges = [];
     }
     for (const sel of document.querySelectorAll('.wizard-link-bridge-select')) refreshBridgeSelect(sel);
+    await loadManaged();
+  }
+
+  // The "managed lab network" choice is only offered once the labber gateway
+  // is deployed and ready (Settings -> Lab mgmt network); otherwise a lab
+  // using it could not deploy anyway.
+  async function loadManaged() {
+    try {
+      const view = await (await fetch('/api/mgmt-net')).json();
+      state.managed = view.readiness && view.readiness.ready ? { bridge: view.settings.lab.bridge, subnet: `${view.settings.lab.ip}/${view.settings.lab.prefix}` } : null;
+    } catch (err) {
+      state.managed = null;
+    }
+    for (const wrap of document.querySelectorAll('.wizard-link-managed-wrap')) {
+      wrap.classList.toggle('hidden', !state.managed);
+      if (state.managed) wrap.title = `DHCP-reserved addresses in ${state.managed.subnet} on ${state.managed.bridge}, served by the labber gateway`;
+    }
   }
 
   function refreshBridgeSelect(sel) {

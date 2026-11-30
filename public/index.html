@@ -6,6 +6,10 @@
   <title>labber-pve</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="vendor/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="vendor/jetbrains-mono/latin-400.css" />
+  <link rel="stylesheet" href="vendor/jetbrains-mono/latin-500.css" />
+  <link rel="stylesheet" href="vendor/jetbrains-mono/latin-700.css" />
+  <link rel="stylesheet" href="vendor/jetbrains-mono/latin-400-italic.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/runbooks.css" />
 </head>
@@ -46,7 +50,7 @@
     <div class="term-window">
       <div class="term-titlebar">
         <span id="term-title">-</span>
-        <button class="term-close" id="term-close">&times;</button>
+        <button class="term-close" id="term-close" title="close" aria-label="close">&times;</button>
       </div>
       <div id="term-lock-banner" class="term-lock-banner hidden">
         <span id="term-lock-text"></span>
@@ -61,8 +65,8 @@
       <div class="term-titlebar">
         <span>labs</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="labs-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="labs-close">&times;</button>
+          <button class="term-minimize" id="labs-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="labs-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
 
@@ -91,7 +95,7 @@
           <div id="labs-reservation" class="lab-reservation"></div>
           <div id="labs-history" class="lab-history"></div>
           <textarea id="labs-yaml" spellcheck="false" disabled></textarea>
-          <div id="labs-message" class="labs-message"></div>
+          <div id="labs-message" class="labs-message" role="status" aria-live="polite"></div>
           <div id="labs-output" class="labs-output"></div>
         </div>
 
@@ -125,7 +129,7 @@
             </div>
             <div id="wizard-nic-summary" class="wizard-nic-summary"></div>
           </div>
-          <div id="wizard-message" class="labs-message"></div>
+          <div id="wizard-message" class="labs-message" role="status" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -136,8 +140,8 @@
       <div class="term-titlebar">
         <span>topology</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="topology-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="topology-close">&times;</button>
+          <button class="term-minimize" id="topology-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="topology-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="topology-body">
@@ -153,13 +157,13 @@
             <div id="topology-info" class="topology-info hidden">
               <div class="topology-info-header">
                 <span id="topology-info-name">-</span>
-                <button class="term-close" id="topology-info-close">&times;</button>
+                <button class="term-close" id="topology-info-close" title="close" aria-label="close">&times;</button>
               </div>
               <div id="topology-info-meta" class="dim" style="font-size:0.75rem"></div>
               <div id="topology-info-actions" class="card-actions topology-info-actions"></div>
             </div>
           </div>
-          <div id="topology-message" class="labs-message"></div>
+          <div id="topology-message" class="labs-message" role="status" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -170,8 +174,8 @@
       <div class="term-titlebar">
         <span>api relay</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="apihelp-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="apihelp-close">&times;</button>
+          <button class="term-minimize" id="apihelp-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="apihelp-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="apihelp-body settings-body">
@@ -235,7 +239,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
           <div id="apihelp-result-status"></div>
           <pre class="apihelp-code" id="apihelp-result-body"></pre>
         </div>
-        <div id="apihelp-message" class="labs-message"></div>
+        <div id="apihelp-message" class="labs-message" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -245,8 +249,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
       <div class="term-titlebar">
         <span>runbooks</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="runbooks-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="runbooks-close">&times;</button>
+          <button class="term-minimize" id="runbooks-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="runbooks-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="rb-tabs" id="rb-tabs">
@@ -254,7 +258,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
         <button type="button" data-tab="runs">Runs</button>
         <button type="button" data-tab="store">Store</button>
       </div>
-      <div class="labs-message" id="rb-message"></div>
+      <div class="labs-message" role="status" aria-live="polite" id="rb-message"></div>
       <div class="rb-body settings-body" id="rb-body"></div>
     </div>
   </div>
@@ -264,8 +268,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
       <div class="term-titlebar">
         <span>settings</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="settings-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="settings-close">&times;</button>
+          <button class="term-minimize" id="settings-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="settings-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="settings-body">
@@ -278,6 +282,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
           <div class="settings-nav-item" data-panel="users">Users</div>
           <div class="settings-nav-item" data-panel="activity">Activity</div>
           <div class="settings-nav-item" data-panel="backup">Backup</div>
+          <div class="settings-nav-item" data-panel="mgmtnet">Lab mgmt network</div>
           <div class="settings-nav-item" data-panel="about">About</div>
         </div>
 
@@ -335,7 +340,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <label>New storage ID <input id="new-storage-id" type="text" placeholder="Labber" autocomplete="off" /></label>
                 <label>Subfolder name <input id="new-storage-subfolder" type="text" placeholder="labber" autocomplete="off" /></label>
                 <button type="button" id="new-storage-create-btn">create storage</button>
-                <div id="new-storage-message" class="labs-message"></div>
+                <div id="new-storage-message" class="labs-message" role="status" aria-live="polite"></div>
               </div>
             </div>
 
@@ -371,32 +376,10 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
               <div class="settings-section-title">Golden templates</div>
               <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
-                Each device kind's template versions: the default (&#9733;) is what a
-                lab node clones unless it names a <code>version:</code>. Add a template
-                you built by hand in Proxmox, rename or remove a version (the template
-                itself stays in Proxmox), "check" that a template suits its kind, or
-                "edit hw" to adjust its hardware. Changes save immediately.
+                The template list, versions, defaults and hardware now live in the
+                <strong>Templates</strong> window, together with building a new version.
               </div>
-              <div id="tpl-list"></div>
-
-              <div id="tpl-hw-edit" class="settings-subsection hidden">
-                <div class="dim" id="tpl-hw-edit-title" style="font-size:0.8rem; margin-bottom:0.5rem;"></div>
-                <label>Cores <input id="tpl-hw-cores" type="number" min="1" style="width:6rem" /></label>
-                <label>Memory (MB) <input id="tpl-hw-memory" type="number" min="1" style="width:8rem" /></label>
-                <label>CPU type <input id="tpl-hw-cpu" type="text" placeholder="host" style="width:8rem" /></label>
-                <label>BIOS
-                  <select id="tpl-hw-bios">
-                    <option value="seabios">seabios</option>
-                    <option value="ovmf">ovmf</option>
-                  </select>
-                </label>
-                <label>Machine <input id="tpl-hw-machine" type="text" placeholder="blank = default (i440fx)" style="width:12rem" /></label>
-                <label>SCSI controller <input id="tpl-hw-scsihw" type="text" placeholder="virtio-scsi-pci" style="width:10rem" /></label>
-                <label class="checkbox-label"><input id="tpl-hw-serial0" type="checkbox" /> Serial console (socket)</label>
-                <button type="button" id="tpl-hw-save-btn">save</button>
-                <button type="button" id="tpl-hw-cancel-btn">cancel</button>
-                <div id="tpl-hw-message" class="labs-message"></div>
-              </div>
+              <button type="button" id="settings-open-templates" class="labs-btn">open Templates</button>
             </div>
 
             <div class="settings-panel hidden" data-panel="guiproxy">
@@ -424,7 +407,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <button type="button" id="settings-test-btn">test connection</button>
               <button type="submit" id="settings-save-btn">save</button>
             </div>
-            <div id="settings-message" class="labs-message" data-panel-group="connection storage templates guiproxy"></div>
+            <div id="settings-message" class="labs-message" role="status" aria-live="polite" data-panel-group="connection storage templates guiproxy"></div>
           </form>
 
           <div class="settings-panel hidden" data-panel="publicapi">
@@ -445,7 +428,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <div class="settings-actions">
                 <button type="submit">save</button>
               </div>
-              <div id="api-settings-message" class="labs-message"></div>
+              <div id="api-settings-message" class="labs-message" role="status" aria-live="polite"></div>
             </form>
 
             <div class="settings-subsection">
@@ -475,7 +458,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <div class="settings-actions">
                   <button type="submit">save</button>
                 </div>
-                <div id="relay-settings-message" class="labs-message"></div>
+                <div id="relay-settings-message" class="labs-message" role="status" aria-live="polite"></div>
               </form>
 
               <div id="relay-tokens-list" class="settings-subsection"></div>
@@ -487,8 +470,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                   <label>Lab scope (blank = any lab) <input id="relay-token-scope" type="text" placeholder="e.g. the-big-lab" autocomplete="off" /></label>
                   <button type="submit">create token</button>
                 </form>
-                <div id="relay-token-new" class="labs-message"></div>
-                <div id="relay-tokens-message" class="labs-message"></div>
+                <div id="relay-token-new" class="labs-message" role="status" aria-live="polite"></div>
+                <div id="relay-tokens-message" class="labs-message" role="status" aria-live="polite"></div>
               </div>
             </div>
           </div>
@@ -508,7 +491,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <label>Password <input id="user-add-password" type="password" autocomplete="new-password" /></label>
                 <button type="submit">add user</button>
               </form>
-              <div id="users-message" class="labs-message"></div>
+              <div id="users-message" class="labs-message" role="status" aria-live="polite"></div>
             </div>
           </div>
 
@@ -552,7 +535,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
             <div id="activity-chart" class="activity-chart hidden"></div>
             <div id="activity-list" class="activity-list"></div>
             <button type="button" id="activity-more" class="hidden">show more</button>
-            <div id="activity-message" class="labs-message"></div>
+            <div id="activity-message" class="labs-message" role="status" aria-live="polite"></div>
           </div>
 
           <div class="settings-panel hidden" data-panel="backup">
@@ -608,10 +591,151 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <button type="button" id="backup-test-btn">test connection</button>
                 <button type="button" id="backup-run-btn">back up now</button>
               </div>
-              <div id="backup-message" class="labs-message"></div>
+              <div id="backup-message" class="labs-message" role="status" aria-live="polite"></div>
             </form>
             <div class="settings-section-title">Last backup</div>
             <div id="backup-last" class="settings-subsection dim" style="font-size:0.8rem;"></div>
+
+            <div class="settings-section-title">Restore from the repository</div>
+            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              Brings back labs, runbooks, settings and managed-network reservations from one of the
+              backups above. Adds what is missing; nothing here is replaced unless you tick
+              <em>overwrite</em>, and replaced files are saved first. Deploy state comes back only for
+              labs whose VMs still exist on this Proxmox. Secrets are never in a backup: re-enter the
+              Proxmox token, Store entries, user passwords and the backup token afterwards.
+            </div>
+            <div class="backup-row">
+              <label style="flex:3">Backup <select id="restore-commit"><option value="">press "list backups"</option></select></label>
+              <label class="checkbox-label"><input type="checkbox" id="restore-overwrite" /> overwrite what differs</label>
+            </div>
+            <div class="settings-actions">
+              <button type="button" id="restore-list-btn">list backups</button>
+              <button type="button" id="restore-plan-btn">dry run</button>
+              <button type="button" id="restore-run-btn" disabled>restore</button>
+            </div>
+            <div id="restore-message" class="labs-message" role="status" aria-live="polite"></div>
+            <div id="restore-plan" style="font-size:0.75rem;"></div>
+            <pre id="restore-log" class="mgmt-log hidden"></pre>
+          </div>
+
+          <div class="settings-panel hidden" data-panel="mgmtnet">
+            <div class="settings-section-title">Lab management network (labber gateway)</div>
+            <div class="dim" style="font-size:0.75rem; margin-bottom:0.5rem;">
+              A small OpenWrt gateway serves DHCP to the isolated lab bridge; labs opt in with
+              <code>managed: true</code>. Details: docs/MGMT-NETWORK.md.
+            </div>
+            <div id="mgmt-status" class="settings-subsection mgmt-status"></div>
+            <div class="settings-actions mgmt-actions">
+              <button type="button" id="mgmt-deploy-btn">deploy gateway</button>
+              <button type="button" id="mgmt-test-btn">test</button>
+              <button type="button" id="mgmt-sync-btn">sync now</button>
+              <button type="button" id="mgmt-diag-btn">diagnostics</button>
+              <button type="button" id="mgmt-destroy-btn" class="danger">destroy gateway</button>
+            </div>
+            <div id="mgmt-message" class="labs-message" role="status" aria-live="polite"></div>
+            <pre id="mgmt-job" class="mgmt-log hidden"></pre>
+            <div class="activity-filters" id="mgmt-tabs" style="margin-top:0.6rem;">
+              <button type="button" data-tab="access" class="active">nodes &amp; access</button>
+              <button type="button" data-tab="leases">DHCP leases</button>
+              <button type="button" data-tab="events">events</button>
+              <button type="button" data-tab="migrate">move a lab</button>
+              <button type="button" data-tab="settings">settings</button>
+            </div>
+            <div class="mgmt-tab" data-tab="access">
+              <div id="mgmt-access-note" class="dim" style="font-size:0.75rem; margin:0.3rem 0;"></div>
+              <table class="activity-table mgmt-table" id="mgmt-access-table"></table>
+              <form id="mgmt-manual-form" class="backup-row" style="margin-top:0.5rem;">
+                <label>Manual reservation: name <input id="mgmt-man-name" type="text" autocomplete="off" /></label>
+                <label>MAC <input id="mgmt-man-mac" type="text" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off" /></label>
+                <label>IP <input id="mgmt-man-ip" type="text" autocomplete="off" /></label>
+                <label style="flex:0"><button type="submit">add</button></label>
+              </form>
+            </div>
+            <div class="mgmt-tab hidden" data-tab="leases"><table class="activity-table mgmt-table" id="mgmt-lease-table"></table></div>
+            <div class="mgmt-tab hidden" data-tab="events"><table class="activity-table" id="mgmt-event-table"></table></div>
+            <div class="mgmt-tab hidden" data-tab="migrate">
+              <div class="dim" style="font-size:0.75rem; margin:0.4rem 0;">
+                Moves one link of a deployed lab onto the managed network (e.g. its mgmt link on the
+                office bridge) or back off it to an external bridge. MAC, NIC model, NIC slot and UUID
+                stay the same -- they are pinned into the lab file first -- so licences survive. Always
+                shows a dry run first.
+              </div>
+              <div class="backup-row">
+                <label>Direction
+                  <select id="mgmt-mig-dir">
+                    <option value="onto">onto the managed network</option>
+                    <option value="off">back to an external bridge</option>
+                  </select>
+                </label>
+                <label>Lab <select id="mgmt-mig-lab"></select></label>
+                <label>Link <select id="mgmt-mig-link"></select></label>
+                <label id="mgmt-mig-bridge-wrap" class="hidden">To bridge <select id="mgmt-mig-bridge"></select></label>
+                <label>How
+                  <select id="mgmt-mig-mode">
+                    <option value="restart">shut down, change, start</option>
+                    <option value="live">live: re-point NIC + link flap, no restart</option>
+                  </select>
+                </label>
+              </div>
+              <div class="settings-actions">
+                <button type="button" id="mgmt-mig-plan">dry run</button>
+                <button type="button" id="mgmt-mig-apply" disabled>migrate</button>
+              </div>
+              <div id="mgmt-mig-out" style="font-size:0.75rem;"></div>
+              <pre id="mgmt-mig-log" class="mgmt-log hidden"></pre>
+            </div>
+            <div class="mgmt-tab hidden" data-tab="settings">
+            <form id="mgmt-form">
+              <label class="checkbox-label"><input type="checkbox" id="mgmt-enabled" /> switched on (off: nothing changes for any lab)</label>
+              <div class="settings-section-title">Upstream -- one address on the Proxmox management network</div>
+              <div class="backup-row">
+                <label>Upstream bridge <input id="mgmt-up-bridge" type="text" placeholder="vmbr0" autocomplete="off" /></label>
+                <label>Gateway upstream IP <input id="mgmt-up-ip" type="text" placeholder="10.20.30.250" autocomplete="off" /></label>
+                <label>Prefix <input id="mgmt-up-prefix" type="number" min="8" max="30" /></label>
+                <label>Default gateway <input id="mgmt-up-gw" type="text" placeholder="10.20.30.1" autocomplete="off" /></label>
+              </div>
+              <label>Networks labber-pve connects from -- the only sources allowed to SSH to the gateway (CIDRs, comma separated)
+                <input id="mgmt-labber-src" type="text" placeholder="192.168.20.0/24" autocomplete="off" /></label>
+              <div class="settings-section-title">Lab side -- isolated bridge, no physical ports</div>
+              <div class="backup-row">
+                <label>Lab bridge <input id="mgmt-lab-bridge" type="text" placeholder="vmbr9999" autocomplete="off" /></label>
+                <label>Gateway lab IP <input id="mgmt-lab-ip" type="text" autocomplete="off" /></label>
+                <label>Prefix <input id="mgmt-lab-prefix" type="number" min="8" max="30" /></label>
+                <label>Lease time <input id="mgmt-lease" type="text" placeholder="12h" autocomplete="off" /></label>
+              </div>
+              <div class="backup-row">
+                <label>Reserved: first offset <input id="mgmt-res-start" type="number" min="2" /></label>
+                <label>Reserved: size <input id="mgmt-res-limit" type="number" min="1" /></label>
+                <label>Dynamic DHCP: first offset <input id="mgmt-dhcp-start" type="number" min="2" /></label>
+                <label>Dynamic DHCP: size <input id="mgmt-dhcp-limit" type="number" min="1" /></label>
+              </div>
+              <div class="settings-section-title">Port forwards on the gateway -- team access to node ssh / https / http</div>
+              <div class="backup-row">
+                <label class="checkbox-label"><input type="checkbox" id="mgmt-fwd-enabled" /> enabled</label>
+                <label class="checkbox-label"><input type="checkbox" class="mgmt-fwd-svc" value="22" /> ssh 22</label>
+                <label class="checkbox-label"><input type="checkbox" class="mgmt-fwd-svc" value="443" /> https 443</label>
+                <label class="checkbox-label"><input type="checkbox" class="mgmt-fwd-svc" value="80" /> http 80</label>
+              </div>
+              <label>Who may use the forwards (CIDRs, comma separated)
+                <input id="mgmt-fwd-src" type="text" placeholder="10.20.30.0/24" autocomplete="off" /></label>
+              <div class="settings-section-title">Outbound NAT -- let lab nodes reach chosen networks as the gateway's IP</div>
+              <label class="checkbox-label"><input type="checkbox" id="mgmt-out-enabled" /> enabled (off: lab nodes can start no connection beyond the lab subnet)</label>
+              <label>Destinations lab nodes may reach (CIDRs, comma separated; 0.0.0.0/0 = anywhere) -- e.g. NTP, licence server, syslog
+                <input id="mgmt-out-dest" type="text" placeholder="192.168.10.10/32, 10.20.30.0/24" autocomplete="off" /></label>
+              <label>DNS servers handed to lab nodes by DHCP (optional; must be inside a destination above)
+                <input id="mgmt-out-dns" type="text" placeholder="192.168.10.225" autocomplete="off" /></label>
+              <div class="settings-section-title">Gateway VM</div>
+              <div class="backup-row">
+                <label>VMID <input id="mgmt-vmid" type="number" min="100" /></label>
+                <label>Cores <input id="mgmt-cores" type="number" min="1" /></label>
+                <label>Memory MB <input id="mgmt-memory" type="number" min="64" /></label>
+                <label>Template version (blank = default) <input id="mgmt-tpl-version" type="text" autocomplete="off" /></label>
+              </div>
+              <div class="settings-actions">
+                <button type="submit">save settings</button>
+              </div>
+            </form>
+            </div>
           </div>
 
           <div class="settings-panel hidden" data-panel="about">
@@ -645,15 +769,44 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   -->
 
   <div id="templates-overlay" class="modal-overlay hidden">
-    <div class="term-window settings-window">
+    <div class="term-window settings-window templates-window">
       <div class="term-titlebar">
-        <span>build template from file</span>
+        <span>templates</span>
         <div class="term-titlebar-actions">
-          <button class="term-minimize" id="templates-minimize" title="minimize">&minus;</button>
-          <button class="term-close" id="templates-close">&times;</button>
+          <button class="term-minimize" id="templates-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="templates-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="settings-body">
+        <div class="settings-section-title">Golden templates</div>
+        <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+          Each device kind's template versions: the default (&#9733;) is what a
+          lab node clones unless it names a <code>version:</code>. Add a template
+          you built by hand in Proxmox, rename or remove a version (the template
+          itself stays in Proxmox), "check" that a template suits its kind, or
+          "edit hw" to adjust its hardware. Changes save immediately.
+        </div>
+        <div id="tpl-list"></div>
+
+        <div id="tpl-hw-edit" class="settings-subsection hidden">
+          <div class="dim" id="tpl-hw-edit-title" style="font-size:0.8rem; margin-bottom:0.5rem;"></div>
+          <label>Cores <input id="tpl-hw-cores" type="number" min="1" style="width:6rem" /></label>
+          <label>Memory (MB) <input id="tpl-hw-memory" type="number" min="1" style="width:8rem" /></label>
+          <label>CPU type <input id="tpl-hw-cpu" type="text" placeholder="host" style="width:8rem" /></label>
+          <label>BIOS
+            <select id="tpl-hw-bios">
+              <option value="seabios">seabios</option>
+              <option value="ovmf">ovmf</option>
+            </select>
+          </label>
+          <label>Machine <input id="tpl-hw-machine" type="text" placeholder="blank = default (i440fx)" style="width:12rem" /></label>
+          <label>SCSI controller <input id="tpl-hw-scsihw" type="text" placeholder="virtio-scsi-pci" style="width:10rem" /></label>
+          <label class="checkbox-label"><input id="tpl-hw-serial0" type="checkbox" /> Serial console (socket)</label>
+          <button type="button" id="tpl-hw-save-btn">save</button>
+          <button type="button" id="tpl-hw-cancel-btn">cancel</button>
+          <div id="tpl-hw-message" class="labs-message" role="status" aria-live="polite"></div>
+        </div>
+        <div class="settings-section-title">Build a new template version</div>
         <form id="templates-form">
           <label>Device kind
             <select id="tplbuild-kind"></select>
@@ -688,7 +841,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
             <progress id="tplbuild-progress" max="100"></progress>
             <span id="tplbuild-phase" class="dim"></span>
           </div>
-          <div id="tplbuild-message" class="labs-message"></div>
+          <div id="tplbuild-message" class="labs-message" role="status" aria-live="polite"></div>
           <div id="tplbuild-finalize-row" class="settings-actions hidden">
             <button type="button" id="tplbuild-finalize-btn">finalize as template</button>
           </div>
@@ -704,6 +857,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="vendor/xterm-addon-fit/lib/addon-fit.js"></script>
   <script src="vendor/cytoscape/cytoscape.min.js"></script>
   <script src="js/window-manager.js"></script>
+  <script src="js/keyboard.js"></script>
   <script src="js/terminal-fit.js"></script>
   <script src="js/terminal.js"></script>
   <script src="js/wizard-view.js"></script>
@@ -731,6 +885,11 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/settings-activity.js"></script>
   <script src="js/settings-activity-chart.js"></script>
   <script src="js/settings-backup.js"></script>
+  <script src="js/settings-backup-restore.js"></script>
+  <script src="js/settings-mgmtnet-form.js"></script>
+  <script src="js/settings-mgmtnet.js"></script>
+  <script src="js/settings-mgmtnet-tables.js"></script>
+  <script src="js/settings-mgmtnet-migrate.js"></script>
   <script src="js/backup-banner.js"></script>
   <script src="js/templates.js"></script>
   <script src="js/apihelp.js"></script>
@@ -751,6 +910,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/card-menu.js"></script>
   <script src="js/card-ip.js"></script>
   <script src="js/card-identity.js"></script>
+  <script src="js/lab-actions.js"></script>
   <script src="js/dashboard-cards.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

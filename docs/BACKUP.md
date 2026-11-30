@@ -28,11 +28,17 @@ can share one repository, one folder each.
   settings/api-settings.json public API / relay switches
   settings/users.json        user names only
   settings/backup.json       these backup settings -- no access token
+  settings/mgmt-network.json lab management network settings (labber gateway)
+  mgmt-net/reservations.json every managed-network MAC -> IP reservation
+  mgmt-net/gateway.json      the gateway's VMID, phase, public host key -- no password
+  mgmt-net/events.jsonl      the managed network's event feed
+  mgmt-net/migrations/*.bak  lab files as they were before each migration
 ```
 
 **Never included:** the Store (passwords, licences, master keys, saved
 device configs), the Proxmox API token and password, password hashes,
-API-relay token hashes, and the backup access token itself. The list of
+API-relay token hashes, the backup access token itself, and the labber
+gateway's SSH private key and console password. The list of
 what is read is fixed in `lib/backup/collect.js`, so a new secret file
 cannot end up in a backup by accident.
 
@@ -102,6 +108,45 @@ Every backup, scheduled or manual, is recorded in the activity log as
 
 ## Restoring
 
+### In the app (Settings -> Backup -> Restore from the repository)
+
+1. **list backups** shows the commits in this labber's folder. Pick one.
+2. **dry run** lists every file and what restoring would do. Nothing
+   changes yet:
+   - **added**: missing here
+   - **already here**: identical
+   - **kept (differs)**: different here, replaced only with *overwrite*
+   - **kept**: activity log, run history, deploy state and events are never
+     overwritten
+   - **checked against Proxmox**: deploy state
+   - **applied**: settings, on a labber that has none yet
+   - **merged**: managed-network reservations
+   - **needs you**: users, the gateway, secrets
+3. **restore** does exactly that and shows a live log. It's recorded in the
+   activity log as `backup.restore`.
+
+The rules it follows:
+- **Additive by default:** nothing is replaced unless *overwrite* is ticked.
+  Replaced files are first copied to `LABS_DIR/.restore-backup/<time>/`.
+- **Deploy state** is restored only if every VM in it still exists on this
+  Proxmox under the name labber gave it (`labber-pve-<lab>-<node>`).
+  Otherwise labber could take over someone else's VM. Not connected to
+  Proxmox yet? Enter the token, then restore again: it's safe to repeat.
+- **Proxmox and API settings** are applied only on a labber that has no
+  Proxmox host yet, or with *overwrite*. Secrets are never written.
+- **Reservations** that aren't here yet are added: active if their lab is
+  deployed here, parked otherwise. Existing entries and taken MACs or IPs are
+  never replaced.
+- **Paths are checked strictly:** a backup can only write into labber's own
+  folders.
+
+Afterwards: enter the Proxmox token and password, re-create Store entries,
+re-add users, and re-enter the backup token if this is a new labber. If the
+managed network was in use, delete the old `labber-gw` VM and **deploy
+gateway**.
+
+### By hand
+
 Restore into labber's data volume (`LABS_DIR`) while labber is stopped:
 
 ```sh
@@ -120,6 +165,13 @@ Then start labber and finish the restore in the UI:
   backup has none of them).
 - **Users:** re-add users (names are in `settings/users.json`).
 - **Backup:** re-enter the backup token.
+
+**Lab management network:** copy `settings/mgmt-network.json` to
+`$LABS_DIR/.config/mgmt-network.json` and `mgmt-net/reservations.json` to
+`$LABS_DIR/.config/mgmt-reservations.json`. labber's SSH key is not in the
+backup, so the old gateway can't be used again: delete its VM (`labber-gw`)
+in Proxmox if it still exists, then **deploy gateway**. Its first sync pushes
+every reservation back, so nodes keep their addresses.
 
 **Deployed labs:** only copy `state/*.json` to `$LABS_DIR/.state/` if those
 VMs still exist on the same Proxmox. Otherwise leave it out, and deploy the

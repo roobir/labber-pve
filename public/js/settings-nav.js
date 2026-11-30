@@ -20,7 +20,9 @@
     }
   }
 
+  // The nav items are divs: make each a keyboard-reachable button too.
   for (const item of navItems) {
+    window.Keyboard.asButton(item);
     item.addEventListener('click', () => show(item.dataset.panel));
   }
 

@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.5.1
+
+### Added
+- **Lab management network (labber gateway), optional and off by default**:
+  one small OpenWrt VM gives lab nodes their management addresses on an
+  isolated bridge, so labs no longer need someone else's DHCP. labber
+  deploys it over the serial console with its upstream link unplugged and
+  only plugs it in after proving the upstream side is safe (static, no DHCP
+  served, DHCP blocked). It then manages it over SSH with a host key pinned
+  before the first connection. Opt in per lab with a `managed: true` link
+  (or the wizard's *managed lab network* option): each node's address is
+  reserved from its MAC before it boots, shown on its card, and web rp, the
+  API relay and runbook HTTP steps reach it through the gateway. Optional
+  port forwards (`gateway:20000/30000/40000 + n` for ssh/https/http),
+  opt-in outbound NAT to an allow-list, DHCP leases and reservations, a live
+  event feed and read-only diagnostics. See docs/MGMT-NETWORK.md.
+- **Move a deployed lab onto the managed network and back**, licence-safe:
+  MAC, NIC slot, model and UUID are pinned first and verified after, with a
+  dry run first and a copy of the lab file. Live (link held down until the
+  address is reserved) or shut down / change / start. Labs that share a
+  licensed node's MAC share its address.
+- **Restore from the backup repository** (Settings -> Backup): list the
+  backups, dry-run one, restore it. Additive unless "overwrite" is ticked
+  (replaced files are saved first); deploy state comes back only when its
+  VMs still exist under labber's names; secrets are never in a backup.
+- Backups now include the managed network (settings, reservations, events)
+  -- never the gateway's SSH key or console password.
+- Dashboard: per lab, "n of m running", **start all**, **stop all** and
+  **open in editor**.
+- New built-in runbook `labber-gateway-first-boot` and device kind
+  *OpenWrt (labber gateway)*.
+
+### Fixed
+- `update` no longer gives an unpinned NIC a new random MAC when its bridge
+  changes -- that could cost a MAC-bound licence.
+- With a `switchMode` set, `update` never starts a node that was stopped.
+
+### Changed
+- One **Templates** window: the golden templates list and hardware editor
+  moved there from Settings -> Templates, above "build a new version".
+- Accessibility: Escape closes a window (never while typing in a field), a
+  visible keyboard focus ring, keyboard-operable settings navigation and
+  labs list, labelled close / minimize buttons and status dots, status
+  messages announced. Buttons, inputs and tabs have a visible outline
+  (3.1:1); no text below 12 px.
+- The UI font is served by labber-pve itself (no Google Fonts request), so
+  it also looks right with no internet.
+
+### Container image
+- Node.js 24.22.3 (security release). ssh2's optional native add-ons are
+  not installed and its bundled test keys are removed; the build refuses any
+  private key left in `node_modules`.
+- k8s example: no service-account token, `runAsNonRoot`, seccomp
+  `RuntimeDefault`, read-only root filesystem.
+
+### Upgrading
+- From 0.4.x: pull `ghcr.io/roobir/labber-pve:0.5.1` and restart. No
+  migration and nothing to configure; existing labs work unchanged and the
+  managed network stays off until switched on in Settings.
+- Read-only root filesystem: if you copy the new k8s example, the app still
+  writes only to `/labs`.
+- Rollback: run `:0.4.2` again. Files 0.5.1 adds under `/labs` (managed
+  network settings, reservations) are ignored by 0.4.2.
+
 ## 0.4.2
 
 ### Added

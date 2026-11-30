@@ -129,6 +129,9 @@
     }
   }
 
+  // Settings -> Templates points here: the list lives in the Templates window.
+  document.getElementById('settings-open-templates').addEventListener('click', () => document.getElementById('templates-btn').click());
+
   window.SettingsTemplates = {
     renderTemplateRows,
     // The editor saves its own changes; the Settings form's save leaves template mappings alone.
