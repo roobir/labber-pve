@@ -4,10 +4,17 @@
   const { els, state, refreshEndpointNodeSelects, renderNicSummary } = window.WizardView;
   const { nodesListEl } = els;
 
+  // The default managed mgmt link follows the node list (wizard-mgmt-link.js,
+  // loaded after this file).
+  const syncMgmtLink = () => window.WizardMgmtLink && window.WizardMgmtLink.sync();
+
+  let nextNodeKey = 1; // stable per row, so the mgmt link can follow renames
+
   function addNodeRow() {
     const idx = nodesListEl.children.length + 1;
     const row = document.createElement('div');
     row.className = 'wizard-row';
+    row.dataset.nodeKey = String(nextNodeKey++);
     row.innerHTML = `
       <input type="text" class="wizard-node-name" placeholder="node${idx}" value="node${idx}" />
       <select class="wizard-node-kind"></select>
@@ -66,6 +73,7 @@
 
     row.querySelector('.wizard-node-name').addEventListener('input', () => {
       refreshEndpointNodeSelects();
+      syncMgmtLink();
       renderNicSummary();
     });
     kindSel.addEventListener('change', () => {
@@ -77,10 +85,12 @@
     row.querySelector('.wizard-row-remove').addEventListener('click', () => {
       row.remove();
       refreshEndpointNodeSelects();
+      syncMgmtLink();
       renderNicSummary();
     });
     nodesListEl.appendChild(row);
     refreshEndpointNodeSelects();
+    syncMgmtLink();
     renderNicSummary();
   }
 

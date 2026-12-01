@@ -79,6 +79,13 @@ links:
       - { node: pa-fw1, interface: net0 }
 ```
 
+While the gateway is ready, every lab made in the **new-lab wizard** starts with this managed
+`mgmt` link: one `net0` endpoint per node, kept in step as you add, remove or rename nodes
+(the interface you pick on a row stays with that node). Editing its endpoints by hand, or
+unticking "managed lab network" on it, ends that sync and makes it an ordinary link. Switch
+the default off in Settings -> Lab mgmt network -> settings ("new labs start on this
+network"). Labs written by hand or imported are not changed.
+
 Rules:
 - A lab has at most one managed link.
 - A node has at most one interface on it.

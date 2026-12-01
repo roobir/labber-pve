@@ -7,8 +7,11 @@
 
   const NIC_OPTIONS = Array.from({ length: 10 }, (_, i) => `<option value="net${i}">net${i}</option>`).join('');
 
-  function addLinkRow() {
+  // options.managed: start as the managed `mgmt` link, endpoints filled by
+  // wizard-mgmt-link.js. From "+ add link" the argument is the click event.
+  function addLinkRow(options) {
     const idx = linksListEl.children.length + 1;
+    const managedByDefault = !!(options && options.managed === true);
     const block = document.createElement('div');
     block.className = 'wizard-link-block';
     block.innerHTML = `
@@ -58,7 +61,10 @@
     });
     // Managed and external are exclusive: a managed link uses the gateway's
     // lab bridge from Settings. An untouched default name becomes "mgmt".
+    // Editing the default mgmt link by hand ends its automatic node sync.
+    const stopAutoSync = () => { delete block.dataset.autoMgmt; };
     managedCb.addEventListener('change', () => {
+      if (!managedCb.checked) stopAutoSync();
       if (managedCb.checked) {
         externalCb.checked = false;
         if (/^link\d+$/.test(nameInput.value.trim())) nameInput.value = 'mgmt';
@@ -66,6 +72,10 @@
       syncExternal();
       renderNicSummary();
     });
+    if (managedByDefault) {
+      managedCb.checked = true;
+      nameInput.value = 'mgmt';
+    }
     syncExternal();
     refreshBridgeSelect(bridgeSelect);
     bridgeSelect.addEventListener('change', renderNicSummary);
@@ -76,7 +86,7 @@
       createBridgeFromWizard(block)
     );
 
-    function addEndpointRow() {
+    function addEndpointRow(node, iface) {
       const erow = document.createElement('div');
       erow.className = 'wizard-row';
       erow.innerHTML = `
@@ -85,10 +95,14 @@
         <button type="button" class="wizard-row-remove">remove</button>
       `;
       erow.querySelector('.wizard-row-remove').addEventListener('click', () => {
+        stopAutoSync();
         erow.remove();
         renderNicSummary();
       });
-      erow.querySelector('.wizard-endpoint-node').addEventListener('change', renderNicSummary);
+      erow.querySelector('.wizard-endpoint-node').addEventListener('change', () => {
+        stopAutoSync();
+        renderNicSummary();
+      });
       erow.querySelector('.wizard-endpoint-iface').addEventListener('change', renderNicSummary);
       endpointsEl.appendChild(erow);
       refreshEndpointNodeSelects();
@@ -108,17 +122,28 @@
       );
       const firstUnused = Array.from(sel.options).map((o) => o.value).find((v) => !usedHere.has(v));
       if (firstUnused) sel.value = firstUnused;
+      if (node) sel.value = node;
+      if (iface) erow.querySelector('.wizard-endpoint-iface').value = iface;
       renderNicSummary();
+      return erow;
     }
-    addEndpointBtn.addEventListener('click', addEndpointRow);
+    addEndpointBtn.addEventListener('click', () => {
+      stopAutoSync();
+      addEndpointRow();
+    });
     block.querySelector('.wizard-link-top .wizard-row-remove').addEventListener('click', () => {
       block.remove();
       renderNicSummary();
     });
 
     linksListEl.appendChild(block);
-    addEndpointRow();
-    addEndpointRow(); // most links are point-to-point -- seed 2, add/remove as needed
+    block.addEndpoint = addEndpointRow; // for wizard-mgmt-link.js
+    // most links are point-to-point -- seed 2, add/remove as needed
+    if (!managedByDefault) {
+      addEndpointRow();
+      addEndpointRow();
+    }
+    return block;
   }
 
   window.WizardLinks = { add: addLinkRow };

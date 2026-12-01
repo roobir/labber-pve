@@ -1,3 +1,5 @@
+// REST endpoints behind Settings -> Connection (Proxmox host, token, console
+// account, storage, template VMIDs, test connection) and Settings -> API.
 const express = require('express');
 const configStore = require('../lib/config-store');
 const proxmox = require('../lib/proxmox-client');
@@ -38,6 +40,15 @@ function resolveNonNegativeInt(bodyValue, currentValue) {
 // app's own UI rather than required at boot) plus the public-stats-API
 // enable/allowlist toggle -- both are "operator config for this app
 // itself," kept in one router.
+// The certificate fingerprint the setup wizard pinned (lib/proxmox-tls.js)
+// holds only for the host it was read from, and only while "verify TLS" is
+// off: a new host or switching checks on drops it rather than refusing every
+// call with a "certificate changed" error.
+function pinFor(current, host, verifyTls) {
+  const sameHost = String(host || '').replace(/\/+$/, '') === String(current.host || '').replace(/\/+$/, '');
+  return !verifyTls && sameHost ? current.tlsFingerprint || '' : '';
+}
+
 function buildSettingsRoutes({ requireAuth }) {
   const router = express.Router();
 
@@ -57,6 +68,7 @@ function buildSettingsRoutes({ requireAuth }) {
         pveUsername: body.pveUsername,
         pvePassword: resolveSecret(body.pvePassword, current.pvePassword),
         verifyTls: body.verifyTls !== false,
+        tlsFingerprint: pinFor(current, body.host, body.verifyTls !== false),
         diskStorage: body.diskStorage,
         templateVmidStart: resolveVmidBound(body.templateVmidStart, current.templateVmidStart),
         templateVmidEnd: resolveVmidBound(body.templateVmidEnd, current.templateVmidEnd),
@@ -82,6 +94,7 @@ function buildSettingsRoutes({ requireAuth }) {
         tokenId: body.tokenId || configStore.get().tokenId,
         tokenSecret: resolveSecret(body.tokenSecret, configStore.get().tokenSecret),
         verifyTls: body.verifyTls !== false,
+        tlsFingerprint: pinFor(configStore.get(), body.host || configStore.get().host, body.verifyTls !== false),
       });
       res.json({ ok: true, version });
     } catch (err) {
@@ -101,4 +114,4 @@ function buildSettingsRoutes({ requireAuth }) {
   return router;
 }
 
-module.exports = { buildSettingsRoutes };
+module.exports = { buildSettingsRoutes, pinFor };

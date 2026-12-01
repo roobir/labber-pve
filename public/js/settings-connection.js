@@ -107,6 +107,11 @@
       fields.pveUsername.value = data.pveUsername || '';
       fields.pvePassword.value = data.pvePassword ? SECRET_MASK : '';
       fields.verifyTls.checked = !!data.verifyTls;
+      // Set by the setup wizard: with "verify TLS" off, every Proxmox call is
+      // pinned to this certificate (lib/proxmox-tls.js).
+      const pin = document.getElementById('set-tlspin');
+      pin.textContent = data.tlsFingerprint ? `Pinned certificate (SHA-256 ${data.tlsFingerprint}). Changing the host or turning verify on drops it.` : '';
+      pin.classList.toggle('hidden', !data.tlsFingerprint);
       fields.vmidStart.value = data.templateVmidStart || '';
       fields.vmidEnd.value = data.templateVmidEnd || '';
       fields.guiDomain.value = data.guiDomain || '';

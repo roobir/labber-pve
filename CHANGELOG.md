@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- **Proxmox setup wizard** (Settings -> Connection -> setup wizard): sign in
+  once as `root@pam` or another administrator (password with optional TOTP,
+  or an admin API token). labber looks at the environment, asks only the
+  questions that apply, shows a dry-run plan and, once you type the node
+  name, creates its own limited account: user `labber-pve@pve`, an API
+  token, a random console password, a disk storage (existing, or a new
+  folder storage), and scoped roles on `/vms`, `/nodes/<node>`,
+  `/storage/...` and `/sdn/zones/localnetwork` -- nothing on `/`. The new
+  token must pass a permission check before anything is saved; if a step
+  fails, the run is undone and labber keeps the connection it had. See
+  docs/SETUP-WIZARD.md.
+- The admin login stays in this labber's memory only, for at most 15
+  minutes, one owner at a time, with a cap on failed logins; it is never
+  written to disk, logged or sent back to the browser.
+- Running the wizard again over an existing setup: grants on `/` held by
+  labber's own account or its tokens (for example PVEAdmin from a hand-made
+  setup) are listed and, ticked by default, removed. A new token is created
+  under the next free name and the old one is deleted only after the new one
+  has been checked and saved.
+- **Pinned Proxmox certificate**: with "verify TLS" off, the SHA-256
+  fingerprint you confirm in the wizard is saved, and every later call to
+  Proxmox -- API, uploads, console login and console websocket -- is
+  refused if the certificate changes. Settings -> Connection shows it;
+  changing the host or turning "verify TLS" on drops it.
+
+### Changed
+- **New labs start on the managed network**: while the labber gateway is
+  ready, the new-lab wizard opens with a managed `mgmt` link with one
+  endpoint per node (net0) that follows nodes as they are added, removed or
+  renamed. Edit its endpoints, or untick "managed", to make it an ordinary
+  link; switch the default off in Settings -> Lab mgmt network ("new labs
+  start on this network"). Existing and hand-written labs are not changed.
+- `.env.example` no longer suggests PVEAdmin on `/`: it is broader than
+  needed and, on Proxmox VE 9, lacks the Sys.Modify that creating lab
+  bridges needs. Use the wizard, or the roles listed in docs/SETUP-WIZARD.md.
+
+### Upgrading
+- From 0.5.x: pull `ghcr.io/roobir/labber-pve:0.6.0` and restart. Nothing
+  to migrate; your current Proxmox connection keeps working. The wizard is
+  optional -- run it to move to the scoped account (it offers to remove an
+  old broad grant on `/`).
+- A Proxmox behind a reverse proxy: enter its URL without a port
+  (`https://proxmox.example.com` means 443); Proxmox itself is on `:8006`.
+- Not yet tested against every real Proxmox write path: on the first run,
+  check that the new token works and consoles still open. See "Verify
+  against your own Proxmox" in docs/SETUP-WIZARD.md.
+- Rollback: run `:0.5.1` again. It ignores the saved certificate
+  fingerprint; Proxmox objects the wizard created stay and keep working.
+
 ## 0.5.1
 
 ### Added

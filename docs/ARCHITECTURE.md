@@ -40,6 +40,14 @@ lib/
                             reservations, leases (poll + events), tunnel-agent (web rp / relay /
                             runbook HTTP through the gateway), lab-schema + lab-hooks (managed
                             links in deploy/update/destroy), migrate, access, events, jobs
+  setup-wizard/         -- Settings -> Connection -> setup wizard (docs/SETUP-WIZARD.md):
+                            tls-probe + admin-client (fingerprint-pinned, memory-only admin
+                            login), session (one owner, 15 min, login throttle), discover
+                            (read-only look at PVE), privileges + plan-access + plan-checks +
+                            plan (pure dry run), apply + apply-steps (steps with rollback,
+                            token check, save, old token retired last)
+  proxmox-tls.js        -- TLS for every Proxmox connection: CA check, or pinned to the
+                            fingerprint the setup wizard saved
   lab-transfer.js       -- lab export (exact / clean copy) and import as a new lab
   lab-import-check.js   -- what an imported lab needs that this labber lacks
 runbooks/builtin/       -- runbooks shipped in the image, seeded into app storage on boot

@@ -81,6 +81,14 @@ test('while a gateway is deployed, its baked-in fields are locked; ranges and gr
   mgmtSettings.setGateway(null);
 });
 
+test('the wizard first-link default is on unless switched off, and survives a save', () => {
+  assert.equal(schema.withDefaults({}).wizardFirstLinkManaged, true);
+  assert.equal(schema.withDefaults({ wizardFirstLinkManaged: false }).wizardFirstLinkManaged, false);
+  assert.equal(mgmtSettings.save({ wizardFirstLinkManaged: false }).settings.wizardFirstLinkManaged, false);
+  assert.equal(mgmtSettings.get().wizardFirstLinkManaged, false);
+  assert.equal(mgmtSettings.save({ wizardFirstLinkManaged: true }).settings.wizardFirstLinkManaged, true);
+});
+
 test('readiness explains what is missing', () => {
   mgmtSettings.save({ ...good(), enabled: false });
   assert.match(mgmtSettings.readiness().reason, /switched off/);

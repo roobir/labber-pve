@@ -21,11 +21,14 @@
 
   // The "managed lab network" choice is only offered once the labber gateway
   // is deployed and ready (Settings -> Lab mgmt network); otherwise a lab
-  // using it could not deploy anyway.
+  // using it could not deploy anyway. firstLink: that settings page's "new
+  // labs start on this network" switch (wizard-mgmt-link.js).
   async function loadManaged() {
     try {
       const view = await (await fetch('/api/mgmt-net')).json();
-      state.managed = view.readiness && view.readiness.ready ? { bridge: view.settings.lab.bridge, subnet: `${view.settings.lab.ip}/${view.settings.lab.prefix}` } : null;
+      state.managed = view.readiness && view.readiness.ready
+        ? { bridge: view.settings.lab.bridge, subnet: `${view.settings.lab.ip}/${view.settings.lab.prefix}`, firstLink: view.settings.wizardFirstLinkManaged !== false }
+        : null;
     } catch (err) {
       state.managed = null;
     }

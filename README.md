@@ -54,7 +54,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.5.1 \
+podman run --rm ghcr.io/roobir/labber-pve:0.6.0 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -77,17 +77,21 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.5.1`) rather than `:latest` for anything you depend on.
+(`:0.6.0`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
 (don't commit the filled-in version), then
 `kubectl apply -f k8s/deployment.yaml`.
 
-Then log in, open **Settings**, and fill in a Proxmox host + scoped API
-token (see `.env.example` for the `pveum` commands to create one), a
-disk storage, and golden template VMIDs for whichever device kinds
-you'll use.
+Then log in, open **Settings -> Connection** and run the **setup wizard**.
+It signs in to Proxmox once as root or an admin. That login is kept in memory
+for at most 15 minutes and never saved. The wizard checks the environment, asks
+what it needs to know, shows a dry-run plan, and then creates labber's own
+least-privilege user, roles, API token, console password and disk storage, and
+fills in the settings. See [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md). You can
+also fill the fields in by hand (`.env.example` has the `pveum` commands). After
+either, add golden template VMIDs for the device kinds you'll use.
 
 ## Lab YAML schema
 
@@ -255,6 +259,9 @@ appliance management interfaces:
   labs, runbooks, the activity log and settings (never the Store or
   secrets) to a GitHub, GitHub Enterprise or Forgejo / Gitea repository,
   and how to restore.
+- [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md) — first-install Proxmox
+  setup: what the wizard creates (scoped roles, no grant on `/`), the
+  checks it runs and how the admin login is protected.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — module layout and
   known limitations.
 

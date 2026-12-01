@@ -70,6 +70,7 @@
     }
     await loadBridges();
     addNodeRow();
+    window.WizardMgmtLink.start(); // managed mgmt link for every node, when the gateway is ready
   }
 
   function closeWizard() {

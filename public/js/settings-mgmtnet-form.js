@@ -7,6 +7,7 @@
 
   function fill(s) {
     $('mgmt-enabled').checked = s.enabled;
+    $('mgmt-wizard-default').checked = s.wizardFirstLinkManaged;
     $('mgmt-up-bridge').value = s.upstream.bridge;
     $('mgmt-up-ip').value = s.upstream.ip;
     $('mgmt-up-prefix').value = s.upstream.prefix;
@@ -32,6 +33,7 @@
   function collect() {
     return {
       enabled: $('mgmt-enabled').checked,
+      wizardFirstLinkManaged: $('mgmt-wizard-default').checked,
       upstream: { bridge: $('mgmt-up-bridge').value.trim(), ip: $('mgmt-up-ip').value.trim(), prefix: $('mgmt-up-prefix').value, gateway: $('mgmt-up-gw').value.trim() },
       labberSources: list($('mgmt-labber-src').value),
       lab: {
