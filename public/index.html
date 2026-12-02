@@ -824,9 +824,20 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
         <section id="setupwiz-step-questions" class="setupwiz-step hidden">
           <div class="settings-section-title">2. About this Proxmox</div>
+          <div id="setupwiz-verify-callout" class="settings-subsection hidden">
+            <div class="dim setupwiz-note">Already set up? Verify checks labber's user, token, roles, grants, storage and sign-ins against this Proxmox and reports what is missing. It only reads: nothing changes.</div>
+            <button type="button" id="setupwiz-verify-btn">verify current setup (read only)</button>
+          </div>
           <div id="setupwiz-env" class="settings-subsection"></div>
           <form id="setupwiz-form"></form>
           <button type="button" id="setupwiz-plan-btn">review plan (dry run)</button>
+        </section>
+
+        <section id="setupwiz-step-verify" class="setupwiz-step hidden">
+          <div class="settings-section-title">Verify -- read only, nothing has changed</div>
+          <div id="setupwiz-verify-summary"></div>
+          <div id="setupwiz-verify-report"></div>
+          <button type="button" id="setupwiz-verify-copy-btn">copy report as text</button>
         </section>
 
         <section id="setupwiz-step-plan" class="setupwiz-step hidden">
@@ -966,6 +977,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/settings-connection.js"></script>
   <script src="js/setup-wizard-questions.js"></script>
   <script src="js/setup-wizard-plan.js"></script>
+  <script src="js/setup-wizard-verify.js"></script>
   <script src="js/setup-wizard-login.js"></script>
   <script src="js/setup-wizard.js"></script>
   <script src="js/settings-api.js"></script>

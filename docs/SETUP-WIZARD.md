@@ -106,6 +106,46 @@ your environment:
   and `setup-wizard.apply` (node, user, token name, storage). It never records a
   secret.
 
+## Verify an existing setup (read only)
+
+On a labber that already has a Proxmox connection, step 2 of the wizard offers
+**verify current setup (read only)**. Sign in to the same Proxmox labber uses
+(the same way as for setup), then press it. Labber compares Proxmox with its
+saved connection and reports each line as **ok**, **warn**, **fail** or
+**info**, in these sections.
+
+It answers one question first: **does labber work with this setup?** That is
+judged by the token's *effective* permissions on every path labber needs, which
+Proxmox works out including inherited grants. A setup made another way, for
+example by hand with one broad role on `/`, is not reported as broken when the
+token can do everything: its differences from the wizard's scoped layout
+(missing `Labber*` roles or grants) show as **warn**, under a note that labber
+works. **fail** means something labber needs is really missing.
+
+| Section | What it checks |
+|---|---|
+| Connection saved in labber | host and node, and that the wizard is signed in to that same host; certificate checked by a CA or pinned to a fingerprint |
+| This Proxmox | the wizard's own environment checks with the saved settings as answers: node online, quorum, version, disk storage active with the right content types and enough space, template VMID range; unapplied network changes are a **warn** (labber's next bridge would push them live) |
+| Labber account | the token's user exists and is enabled, the saved token still exists, other tokens on that user, grants on `/` that make labber broader than its roles, the console account |
+| Roles | every `Labber*` role exists and has exactly the privileges the wizard gives it (missing ones fail, extra ones warn) |
+| Grants | every grant from the table above is in place |
+| Golden templates | each template labber is set up to use (every kind's default and named versions) is on the node, is a template, and sits on a storage where the token can allocate space -- otherwise linked clones of it fail. Other templates on the node are not labber's and are not checked |
+| Labber's own sign-in | the saved token signs in and its effective permissions cover what every role gives on every path; the console account signs in |
+
+Template storages and storage admin are read back from the grants that exist,
+since labber does not save those answers.
+
+**What it touches:** the admin session only reads (`GET` calls). Labber's own
+token only reads too (its version, then its effective permissions, one path at
+a time), and the console account signs in once, which issues a ticket that
+nothing keeps. Nothing is created, changed or deleted in Proxmox
+or in labber's settings, and verify is not written to the activity log. To fix
+what it reports, answer the questions and review the plan as for a new setup:
+the plan shows the missing pieces as `create` / `update` and keeps the rest
+(a re-run always gets a new token, see "Existing user or token" above).
+**copy report as text** puts the report on the clipboard, for a note or ticket
+(also on a labber opened over plain http).
+
 ## Verify against your own Proxmox
 
 The flow is tested against a fake Proxmox (`test/fake-pve.js`). Its API calls

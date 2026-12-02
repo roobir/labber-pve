@@ -1,6 +1,6 @@
 {
   "name": "labber-pve",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "YAML-defined network/security lab builder for Proxmox VE",
   "main": "server.js",
@@ -29,7 +29,7 @@
     "multer": "^2.2.0",
     "ssh2": "1.17.0",
     "undici": "^6.19.8",
-    "ws": "^8.17.0"
+    "ws": "8.23.0"
   },
   "engines": {
     "node": ">=20"

@@ -45,7 +45,10 @@ lib/
                             login), session (one owner, 15 min, login throttle), discover
                             (read-only look at PVE), privileges + plan-access + plan-checks +
                             plan (pure dry run), apply + apply-steps (steps with rollback,
-                            token check, save, old token retired last)
+                            token check, save, old token retired last), verify +
+                            verify-expected + verify-live + verify-templates +
+                            verify-report (read-only report: does labber work with
+                            this setup, judged by the token's effective permissions)
   proxmox-tls.js        -- TLS for every Proxmox connection: CA check, or pinned to the
                             fingerprint the setup wizard saved
   lab-transfer.js       -- lab export (exact / clean copy) and import as a new lab

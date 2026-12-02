@@ -30,11 +30,12 @@
 .setupwiz-hint { font-size: 0.72rem; color: var(--dim); margin: -0.5rem 0 0.8rem; }
 .setupwiz-question { outline: 1px solid #ffbd2e; outline-offset: 4px; }
 
-.setupwiz-check { font-size: 0.78rem; padding: 0.3rem 0 0.3rem 0.6rem; border-left: 3px solid var(--border); margin-bottom: 0.3rem; }
+.setupwiz-check { font-size: 0.78rem; padding: 0.3rem 0 0.3rem 0.6rem; border-left: 3px solid var(--border); margin-bottom: 0.3rem; overflow-wrap: anywhere; }
 .setupwiz-check.ok { border-color: var(--accent); }
 .setupwiz-check.info { border-color: var(--control); color: var(--dim); }
 .setupwiz-check.warn { border-color: #ffbd2e; }
 .setupwiz-check.block { border-color: var(--danger); color: var(--danger); }
+.setupwiz-verify-section { margin: 0.8rem 0; }
 .setupwiz-check .tag { text-transform: uppercase; font-size: 0.68rem; margin-right: 0.5rem; }
 
 .setupwiz-list { font-size: 0.78rem; padding-left: 1.4rem; margin: 0.6rem 0 1rem; }

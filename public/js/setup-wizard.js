@@ -2,12 +2,13 @@
 // 1. check the certificate and sign in as root / an admin
 //    (setup-wizard-login.js); 2. answer the questions this Proxmox raises
 //    (setup-wizard-questions.js); 3. review the dry-run plan and type the node
-//    name to apply (setup-wizard-plan.js); 4. results. Server side:
-//    routes/setup-wizard.js.
+//    name to apply (setup-wizard-plan.js); 4. results. On a configured
+//    labber, "verify" reports on the existing setup instead and changes
+//    nothing (setup-wizard-verify.js). Server side: routes/setup-wizard.js.
 (function () {
   const $ = (id) => document.getElementById(id);
   const overlay = $('setupwiz-overlay');
-  const steps = { login: $('setupwiz-step-login'), questions: $('setupwiz-step-questions'), plan: $('setupwiz-step-plan'), result: $('setupwiz-step-result') };
+  const steps = { login: $('setupwiz-step-login'), questions: $('setupwiz-step-questions'), plan: $('setupwiz-step-plan'), result: $('setupwiz-step-result'), verify: $('setupwiz-step-verify') };
   const form = $('setupwiz-form');
   const Login = window.SetupWizardLogin;
   let plan = null; // the plan on screen, applied only if still current
@@ -71,7 +72,17 @@
     const env = await call('GET', `/api/setup-wizard/discover${node ? `?node=${encodeURIComponent(node)}` : ''}`);
     window.SetupWizardQuestions.render(form, $('setupwiz-env'), env, { configured, onNodeChange: (n) => loadQuestions(n).catch((err) => message(err.message, true)) });
     plan = null;
+    $('setupwiz-verify-callout').classList.toggle('hidden', !configured);
     show('questions');
+    message('');
+  }
+
+  async function verify() {
+    message('checking the current setup (read only)...');
+    const report = await call('POST', '/api/setup-wizard/verify');
+    window.SetupWizardVerify.render({ summaryBox: $('setupwiz-verify-summary'), reportBox: $('setupwiz-verify-report') }, report);
+    show('questions', 'verify');
+    steps.verify.scrollIntoView({ block: 'start' });
     message('');
   }
 
@@ -113,6 +124,8 @@
   $('setupwiz-probe-btn').addEventListener('click', (e) => busy(e.target, probe));
   $('setupwiz-login-btn').addEventListener('click', (e) => busy(e.target, login));
   $('setupwiz-plan-btn').addEventListener('click', (e) => busy(e.target, review));
+  $('setupwiz-verify-btn').addEventListener('click', (e) => busy(e.target, verify));
+  $('setupwiz-verify-copy-btn').addEventListener('click', (e) => busy(e.target, async () => { await window.SetupWizardVerify.copy(); message('Report copied.'); }));
   $('setupwiz-apply-btn').addEventListener('click', (e) => busy(e.target, apply));
   $('setupwiz-cancel-btn').addEventListener('click', (e) => busy(e.target, cancel));
   $('setupwiz-host').addEventListener('input', resetLogin);

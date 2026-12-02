@@ -54,7 +54,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.6.0 \
+podman run --rm ghcr.io/roobir/labber-pve:0.6.1 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -77,7 +77,7 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.6.0`) rather than `:latest` for anything you depend on.
+(`:0.6.1`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
@@ -91,7 +91,11 @@ what it needs to know, shows a dry-run plan, and then creates labber's own
 least-privilege user, roles, API token, console password and disk storage, and
 fills in the settings. See [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md). You can
 also fill the fields in by hand (`.env.example` has the `pveum` commands). After
-either, add golden template VMIDs for the device kinds you'll use.
+either, add golden template VMIDs for the device kinds you'll use. On a labber
+that is already set up (by the wizard or by hand), the wizard's **verify current
+setup** button checks that labber works with it -- token, effective permissions,
+storage, golden templates, console sign-in -- and reports what is missing,
+without changing anything.
 
 ## Lab YAML schema
 

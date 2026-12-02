@@ -2,9 +2,9 @@
 // install signs in to Proxmox with root / an admin once, labber discovers the
 // environment, shows a dry-run plan with checks and questions, and on an
 // explicit confirmation creates its own least-privilege user, roles, ACLs,
-// API token and disk storage, then saves the connection. The admin login only
-// ever lives in memory (lib/setup-wizard/session.js). Request bodies here are
-// never logged: lib/audit/actions.js names only non-secret fields.
+// API token and disk storage, then saves the connection; "verify" reports on
+// an existing setup and changes nothing. The admin login only lives in memory
+// (lib/setup-wizard/session.js). Bodies are never logged (lib/audit/actions.js).
 const express = require('express');
 const configStore = require('../lib/config-store');
 const session = require('../lib/setup-wizard/session');
@@ -13,6 +13,7 @@ const { loginWithPassword, finishTfa, tokenClient } = require('../lib/setup-wiza
 const { discover } = require('../lib/setup-wizard/discover');
 const { buildPlan } = require('../lib/setup-wizard/plan');
 const { applyPlan } = require('../lib/setup-wizard/apply');
+const { verifySetup } = require('../lib/setup-wizard/verify');
 
 function fail(res, err) {
   res.status(err.status && err.status < 600 ? err.status : 400).json({ error: err.message });
@@ -113,6 +114,11 @@ function buildSetupWizardRoutes({ requireAuth }) {
 
   router.post('/api/setup-wizard/plan', requireAuth, async (req, res) => {
     try { res.json((await planFor(req, (req.body || {}).answers)).plan); } catch (err) { fail(res, err); }
+  });
+
+  // Read only: compares this Proxmox with labber's saved setup and reports.
+  router.post('/api/setup-wizard/verify', requireAuth, async (req, res) => {
+    try { res.json(await verifySetup(session.require(who(req)))); } catch (err) { fail(res, err); }
   });
 
   // Applies only the plan the person reviewed (same digest) and only when

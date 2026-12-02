@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.6.1
+
+### Security
+- **`ws` 8.23.0** (was 8.21.1): CVE-2026-140009, HIGH -- a remote party
+  could exhaust memory through unbounded automatic pong replies. `ws` carries
+  the console, deploy and runbook websockets. Pinned exactly.
+
+### Added
+- **Verify an existing setup, read only** (Settings -> Connection -> setup
+  wizard, step 2, on a labber that is already set up): checks whether labber
+  works with the setup it has, made by the wizard or by hand, and changes
+  nothing in Proxmox or in labber's settings. The report covers the saved
+  connection (host, pinned or CA-checked certificate), this Proxmox (node,
+  quorum, version, disk storage, content types, space, VMID range), labber's
+  account and token, roles, grants, the golden templates labber is set up to
+  use (on the node, a template, on a storage the token can allocate space
+  on), and labber's own sign-ins (token and console account). **copy report
+  as text** puts it on the clipboard, also over plain http.
+- The verdict is judged by the token's *effective* permissions on every path
+  labber needs, as Proxmox works them out including inherited grants. A
+  working setup made another way (for example one broad role on `/`) shows
+  its differences from the wizard's scoped layout as warnings under "labber
+  works"; **fail** means something labber needs is really missing -- such as
+  PVEAdmin on Proxmox VE 9, which lacks Sys.Modify for lab bridges.
+
+### Upgrading
+- From 0.6.0: pull `ghcr.io/roobir/labber-pve:0.6.1` and restart. Nothing to
+  migrate. A good first step on an existing setup is **verify**: it only
+  reads.
+- Rollback: run `:0.6.0` again; nothing 0.6.1 adds is stored.
+
 ## 0.6.0
 
 ### Added

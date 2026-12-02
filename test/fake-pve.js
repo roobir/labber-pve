@@ -46,8 +46,17 @@ function createFakePve({ failOn = null } = {}) {
     return cookie ? tickets.get(cookie[1]) || null : null;
   }
 
-  function permissions(userid) {
-    if (userid === 'root@pam') return { '/': Object.fromEntries(ALL_PRIVS.map((p) => [p, 1])) };
+  const privsOf = (roleids) => Object.fromEntries(roleids.flatMap((r) => (state.roles[r] || '').split(',').filter(Boolean)).map((p) => [p, 1]));
+
+  // With ?path=: the effective privileges there, as PVE computes them -- the
+  // most specific of the user's grants on that path or a parent wins.
+  function permissions(userid, path) {
+    if (userid === 'root@pam') return { [path || '/']: Object.fromEntries(ALL_PRIVS.map((p) => [p, 1])) };
+    if (path) {
+      const applies = state.acls.filter((a) => a.ugid === userid && (a.path === path || (a.propagate !== 0 && (a.path === '/' || path.startsWith(`${a.path}/`)))));
+      const depth = Math.max(-1, ...applies.map((a) => a.path.length));
+      return { [path]: privsOf(applies.filter((a) => a.path.length === depth).map((a) => a.roleid)) };
+    }
     const out = {};
     for (const acl of state.acls.filter((a) => a.ugid === userid)) {
       out[acl.path] = Object.fromEntries((state.roles[acl.roleid] || '').split(',').filter(Boolean).map((p) => [p, 1]));
@@ -75,7 +84,7 @@ function createFakePve({ failOn = null } = {}) {
     if (key === 'GET /cluster/status') return data(res, [{ type: 'node', name: 'pve1' }]);
     if (key === 'GET /access/domains') return data(res, [{ realm: 'pam' }, { realm: 'pve' }]);
     if (key === 'GET /access/roles/Administrator') return data(res, Object.fromEntries(ALL_PRIVS.map((x) => [x, 1])));
-    if (key === 'GET /access/permissions') return data(res, permissions(userid));
+    if (key === 'GET /access/permissions') return data(res, permissions(userid, params.path));
     if (key === 'GET /access/users') return data(res, Object.entries(state.users).map(([id, u]) => ({ userid: id, enable: u.enable, tokens: Object.keys(u.tokens).map((t) => ({ tokenid: t })) })));
     if (key === 'POST /access/users') { state.users[params.userid] = { password: params.password, tokens: {}, enable: 1 }; return data(res, null); }
     if ((m = /^DELETE \/access\/users\/([^/]+)$/.exec(key))) { delete state.users[decodeURIComponent(m[1])]; state.acls = state.acls.filter((a) => a.ugid !== decodeURIComponent(m[1])); return data(res, null); }
