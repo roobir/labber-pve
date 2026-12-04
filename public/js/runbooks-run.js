@@ -56,7 +56,7 @@
           h('strong', {}, params.name), versionPicker(rb, version, draw),
           h('span', { class: `rb-badge ${locked ? 'locked' : 'draft'}` }, locked ? 'locked' : 'draft')),
         !locked && h('div', { class: 'rb-notice warn' }, 'This is an unlocked draft -- it may not have been verified.'),
-        h('div', { class: 'dim', style: 'font-size:0.8rem;margin-bottom:0.8rem' }, def.meta.description || def.definition.title || ''),
+        h('div', { class: 'dim', style: 'font-size:var(--text-md);margin-bottom:0.8rem' }, def.meta.description || def.definition.title || ''),
         h('div', { class: 'rb-form-grid' }, controls.map((c) => c.control.el)),
         h('button', { class: 'rb-btn primary', onclick: () => start(version, false) }, 'start run')
       );

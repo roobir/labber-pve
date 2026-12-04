@@ -99,7 +99,7 @@
       openWindows.delete(key);
     }
     function minimize() {
-      WindowManager.minimize(id, overlay, titleEl.textContent);
+      WindowManager.minimize(id, overlay, `${node.name} · ${node.lab}`, { lab: node.lab });
     }
     // The iframe is cross-origin (gui-proxy's own subdomain vs. this
     // dashboard's origin), so the parent page has no access to its
@@ -148,7 +148,6 @@
     const key = keyFor(node);
     const id = `gui-${key}`;
     let entry = openWindows.get(key);
-    const title = `${node.name} (${node.lab}) -- web UI`;
 
     if (!entry) {
       entry = buildWindow(node, id, key);
@@ -171,7 +170,10 @@
       WindowManager.restore(id);
     }
 
-    entry.titleEl.textContent = title;
+    // Lab name and colour on the title bar (lab-color.js): two labs can both
+    // have a "node1", and the window has to say which one it is.
+    entry.titleEl.replaceChildren(window.LabColor.nodeTitle(node.name, node.lab, 'web UI'));
+    entry.win.style.setProperty('--lab', window.LabColor.labColor(node.lab));
     entry.overlay.classList.remove('hidden');
     bringToFront(entry.overlay);
 

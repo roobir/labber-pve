@@ -25,7 +25,7 @@
     const verify = $('setupwiz-verifytls').checked;
     const trustText = cert.trusted ? `trusted CA (${cert.issuer})` : `not CA-trusted (${cert.trustError || 'self-signed'}), issuer ${cert.issuer}`;
     $('setupwiz-cert').replaceChildren(...[
-      el('div', { class: 'dim', style: 'font-size:0.78rem', text: `${cert.host} -- ${cert.subject || 'no CN'}, ${trustText}, valid to ${cert.validTo}` }),
+      el('div', { class: 'dim', style: 'font-size:var(--text-md)', text: `${cert.host} -- ${cert.subject || 'no CN'}, ${trustText}, valid to ${cert.validTo}` }),
       el('div', { class: 'setupwiz-fingerprint', text: `SHA-256 ${cert.fingerprint}` }),
       verify ? null : el('label', { class: 'checkbox-label' }, el('input', { type: 'checkbox', id: 'setupwiz-fp-ok' }),
         document.createTextNode('I compared this with Proxmox (node -> System -> Certificates, or `pvenode cert info`) and it matches')),

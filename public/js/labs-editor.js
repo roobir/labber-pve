@@ -147,6 +147,7 @@
     for (const name of labs) {
       const item = document.createElement('div');
       item.className = 'labs-list-item';
+      item.style.setProperty('--lab', window.LabColor.labColor(name)); // stripe in the lab's colour
       const dot = labDotState(statuses[name]);
       const dotEl = document.createElement('span');
       dotEl.className = `dot${dot.cls ? ` ${dot.cls}` : ''}`;
@@ -325,7 +326,7 @@
   // 'done'/'error' handlers above flash the taskbar chip once something
   // actually finishes.
   function minimize() {
-    WindowManager.minimize('labs', overlay, currentLab || 'labs');
+    WindowManager.minimize('labs', overlay, currentLab ? window.LabColor.labName(currentLab) : 'labs', { lab: currentLab });
   }
 
   labsBtn.addEventListener('click', () => {

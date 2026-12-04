@@ -37,7 +37,7 @@
       env.pendingNetworkChanges ? `Node ${env.node} has network changes waiting to be applied` : null,
       Object.keys(env.users).length ? `Existing labber accounts: ${Object.entries(env.users).map(([id, u]) => `${id}${u.tokens.length ? ` (tokens: ${u.tokens.join(', ')})` : ''}`).join('; ')}` : null,
     ];
-    return el('div', {}, ...lines.filter(Boolean).map((t) => el('div', { class: 'dim', style: 'font-size:0.78rem', text: t })));
+    return el('div', {}, ...lines.filter(Boolean).map((t) => el('div', { class: 'dim', style: 'font-size:var(--text-md)', text: t })));
   }
 
   function storageSection(env) {
@@ -56,7 +56,7 @@
       field('New storage ID', el('input', { id: 'setupwiz-storage-newid', type: 'text', value: 'labber' }), 'storage'),
       field('Subfolder', el('input', { id: 'setupwiz-storage-subfolder', type: 'text', value: 'labber' }), 'storage'),
       Object.keys(tplStorages).length ? el('div', { 'data-question': 'templateStorages' },
-        el('div', { class: 'dim', style: 'font-size:0.78rem;margin-bottom:0.4rem', text: 'Templates already on this node live on these storages. Linked clones must land next to their template, so labber needs space there too:' }),
+        el('div', { class: 'dim', style: 'font-size:var(--text-md);margin-bottom:0.4rem', text: 'Templates already on this node live on these storages. Linked clones must land next to their template, so labber needs space there too:' }),
         ...Object.entries(tplStorages).map(([id, names]) => el('label', { class: 'checkbox-label' },
           el('input', { type: 'checkbox', class: 'setupwiz-tplstorage', value: id, checked: true }),
           document.createTextNode(`${id} -- ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` +${names.length - 4}` : ''}`)))) : null,

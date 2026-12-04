@@ -2,8 +2,10 @@
 // and the runbook run form. A reservation is only a notice: it never blocks
 // anything. Anyone may reserve, extend, take over or release any lab.
 //
-//   Reservations.render(container, labFile, reservation, { onChange })
-//       banner + buttons (reserve / extend / take over / release)
+//   Reservations.render(container, labFile, reservation, { onChange, compact })
+//       banner + buttons (reserve / extend / take over / release); compact
+//       (the dashboard's one-row lab header) shows a short badge instead of
+//       the sentence, with the full text and note on hover
 //   Reservations.warning(reservation)
 //       "" for no/own reservation, else a sentence for confirm dialogs
 window.Reservations = (function () {
@@ -71,9 +73,14 @@ window.Reservations = (function () {
     container.append(el('span', 'dim', 'reserve for'), select, note, go, button('cancel', '', () => done(reservation)), message);
   }
 
-  function render(container, labFile, reservation, { onChange } = {}) {
+  function badge(r) {
+    const text = `${mine(r) ? 'reserved by you' : `reserved by ${r.by}`} · until ${until(r)}`;
+    return Object.assign(el('span', 'reservation-badge', text), { title: summary(r).replace(/^reserved/, 'Reserved') });
+  }
+
+  function render(container, labFile, reservation, { onChange, compact } = {}) {
     const changed = (r) => {
-      render(container, labFile, r, { onChange });
+      render(container, labFile, r, { onChange, compact });
       if (onChange) onChange(r);
     };
     container.replaceChildren();
@@ -84,7 +91,7 @@ window.Reservations = (function () {
       return;
     }
     container.append(
-      el('span', 'reservation-text', `🔒 ${summary(reservation).replace(/^reserved/, 'Reserved')}`),
+      compact ? badge(reservation) : el('span', 'reservation-text', `🔒 ${summary(reservation).replace(/^reserved/, 'Reserved')}`),
       button(mine(reservation) ? 'extend' : 'reserve instead', '', () => form(container, labFile, reservation, changed)),
       button('release', 'clear this reservation', async () => {
         try {

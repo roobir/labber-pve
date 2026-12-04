@@ -117,11 +117,6 @@
       return;
     }
 
-    // Render groups directly into the page body (grid itself becomes a
-    // simple container here since each group carries its own sub-grid).
-    grid.style.display = 'block';
-    grid.style.padding = '0';
-
     if (deployedEntries.length === 0) {
       const hint = document.createElement('div');
       hint.className = 'empty-hint';
@@ -131,9 +126,7 @@
     for (const [labFile, labStatus] of deployedEntries) {
       grid.appendChild(window.DashboardCards.labGroup(labFile, labStatus));
     }
-    for (const [labFile, labStatus] of notDeployedEntries) {
-      grid.appendChild(window.DashboardCards.notDeployedRow(labFile, labStatus));
-    }
+    if (notDeployedEntries.length) grid.appendChild(window.LabHeader.notDeployedSection(notDeployedEntries));
   }
 
   logoutBtn.addEventListener('click', async () => {

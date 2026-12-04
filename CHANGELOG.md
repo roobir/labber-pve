@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.6.2
+
+### Added
+- **Telling labs apart on the dashboard.** Every lab gets a fixed colour,
+  worked out from its name, so it is the same in every window and never
+  changes while the lab exists. The colour marks the lab's header, the
+  stripe on each of its node cards, the title bar of its console and
+  **web rp** windows, their taskbar chips when minimized, and the labs and
+  topology lists. Cards and windows also name their lab, so two labs that
+  both have a `node1` can no longer be confused
+  (`node1 · f5-lab console`).
+- **One-row lab header** on the dashboard: name, nodes running, node types,
+  a short reservation badge (full text and note on hover) and the lab-wide
+  buttons, now including **topology**, which opens the viewer straight on
+  that lab. The header stays pinned at the top while you scroll through its
+  cards, and wraps cleanly on narrow screens.
+- **Labs that are not deployed** get their own list at the bottom, with
+  reserve and editor buttons.
+- **Proxmox tags**: every lab VM is tagged `labber` and `lab-<name>`, so the
+  Proxmox UI can filter and colour a lab's VMs (Datacenter -> Options ->
+  Tag Style). Tags already on the VM, for example copied from its template,
+  are kept.
+
+### Changed
+- **One type scale** (`--text-xs` to `--text-xl`) replaces 13 slightly
+  different font sizes across every window. All form controls use
+  JetBrains Mono, and the one place that asked for an unloaded font weight
+  (600) now uses bold.
+- Dashboard styles moved out of `style.css` into `dashboard.css` and
+  `card-panels.css`; window dragging moved into `window-drag.js`.
+
+### Upgrading
+- No settings or data changes. Labs that are already deployed get their
+  Proxmox tags the next time you press **update** on them; new deploys are
+  tagged straight away. Tagging uses the `VM.Config.Options` permission
+  labber already needs.
+
 ## 0.6.1
 
 ### Security

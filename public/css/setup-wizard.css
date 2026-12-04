@@ -3,8 +3,8 @@
 #setupwiz-overlay { z-index: 110; } /* opens from the settings window, so above it */
 .setupwiz-window { width: min(760px, 95vw); max-height: 92vh; }
 .setupwiz-body { overflow-y: auto; }
-.setupwiz-note { font-size: 0.75rem; margin-bottom: 0.8rem; }
-.setupwiz-session { font-size: 0.75rem; margin-bottom: 0.6rem; min-height: 1em; }
+.setupwiz-note { font-size: var(--text-sm); margin-bottom: 0.8rem; }
+.setupwiz-session { font-size: var(--text-sm); margin-bottom: 0.6rem; min-height: 1em; }
 .setupwiz-step { margin-bottom: 1rem; }
 .setupwiz-radios { display: flex; gap: 1.2rem; flex-wrap: wrap; }
 
@@ -16,7 +16,7 @@
   color: var(--fg);
   font-family: inherit;
   padding: 0.5rem 1rem;
-  font-size: 0.8rem;
+  font-size: var(--text-md);
   cursor: pointer;
   margin-bottom: 0.8rem;
 }
@@ -24,21 +24,21 @@
 .setupwiz-body button.danger:hover { border-color: var(--danger); color: var(--danger); }
 .setupwiz-body button:disabled { opacity: 0.5; cursor: wait; }
 
-.setupwiz-fingerprint { font-size: 0.75rem; word-break: break-all; color: var(--fg); margin: 0.3rem 0 0.6rem; }
+.setupwiz-fingerprint { font-size: var(--text-sm); word-break: break-all; color: var(--fg); margin: 0.3rem 0 0.6rem; }
 .setupwiz-fieldset { border: 1px solid var(--border); padding: 0.8rem; margin: 0 0 1rem; }
-.setupwiz-fieldset legend { color: var(--fg); font-size: 0.8rem; padding: 0 0.3rem; }
-.setupwiz-hint { font-size: 0.72rem; color: var(--dim); margin: -0.5rem 0 0.8rem; }
+.setupwiz-fieldset legend { color: var(--fg); font-size: var(--text-md); padding: 0 0.3rem; }
+.setupwiz-hint { font-size: var(--text-xs); color: var(--dim); margin: -0.5rem 0 0.8rem; }
 .setupwiz-question { outline: 1px solid #ffbd2e; outline-offset: 4px; }
 
-.setupwiz-check { font-size: 0.78rem; padding: 0.3rem 0 0.3rem 0.6rem; border-left: 3px solid var(--border); margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+.setupwiz-check { font-size: var(--text-md); padding: 0.3rem 0 0.3rem 0.6rem; border-left: 3px solid var(--border); margin-bottom: 0.3rem; overflow-wrap: anywhere; }
 .setupwiz-check.ok { border-color: var(--accent); }
 .setupwiz-check.info { border-color: var(--control); color: var(--dim); }
 .setupwiz-check.warn { border-color: #ffbd2e; }
 .setupwiz-check.block { border-color: var(--danger); color: var(--danger); }
 .setupwiz-verify-section { margin: 0.8rem 0; }
-.setupwiz-check .tag { text-transform: uppercase; font-size: 0.68rem; margin-right: 0.5rem; }
+.setupwiz-check .tag { text-transform: uppercase; font-size: var(--text-xs); margin-right: 0.5rem; }
 
-.setupwiz-list { font-size: 0.78rem; padding-left: 1.4rem; margin: 0.6rem 0 1rem; }
+.setupwiz-list { font-size: var(--text-md); padding-left: 1.4rem; margin: 0.6rem 0 1rem; }
 .setupwiz-list li { margin-bottom: 0.25rem; }
 .setupwiz-list .keep, .setupwiz-list .kept { color: var(--dim); }
 .setupwiz-list .done, .setupwiz-list .undone { color: var(--accent); }

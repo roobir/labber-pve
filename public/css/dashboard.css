@@ -1,0 +1,125 @@
+/* Dashboard: one section per deployed lab (a pinned one-row header over a grid
+   of node cards), then the labs that are not deployed. Every lab carries its
+   own colour in --lab (lab-color.js), set inline on the header, each card and
+   each idle row, so a card can be matched to its lab even after the header
+   has scrolled away. Card menus, the IP editor and the identity panel are in
+   card-panels.css; type sizes are the --text-* tokens in style.css. */
+
+.dashboard { padding-bottom: 4rem; } /* room for the taskbar of minimized windows */
+.empty-hint { color: var(--dim); padding: 2rem; font-size: var(--text-md); }
+
+.lab-swatch {
+  display: inline-block; flex: none;
+  width: 0.6rem; height: 0.6rem; border-radius: 2px;
+  background: var(--lab, var(--dim));
+  vertical-align: middle;
+}
+
+/* ---- lab header ---- */
+.lab-group { padding: 1.25rem 2rem 0; }
+.lab-head {
+  position: sticky; top: 0; z-index: 10; /* under the card menus (20) and modals (100) */
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+  padding: 0.55rem 0.9rem;
+  background: #0a0a0a;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lab);
+}
+.lab-head-main { flex: 1 1 18rem; min-width: 0; display: flex; align-items: center; gap: 0.9rem; }
+/* Moves below the name as a whole first; only wraps inside itself when even a full line is too narrow. */
+.lab-head-side { flex: 0 1 auto; max-width: 100%; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem 0.9rem; margin-left: auto; }
+.lab-head-main .lab-swatch { margin-right: -0.35rem; } /* swatch sits with the name, not a gap apart */
+.lab-head-name { margin: 0; white-space: nowrap; font-size: var(--text-xl); font-weight: 700; color: var(--fg); }
+.lab-head-count { font-size: var(--text-sm); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-head-count b { font-weight: 400; color: var(--fg); }
+.lab-head-count b.some { color: var(--accent); }
+.lab-head-kinds {
+  flex: 0 1 auto; min-width: 0;
+  font-size: var(--text-sm); color: var(--dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lab-idle-spacer { flex: 1; }
+@media (max-width: 1000px) { .lab-head-kinds { display: none; } }
+
+/* Lab-wide buttons (lab-actions.js) and the reservation share one button look. */
+.lab-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.lab-action-msg:empty { display: none; }
+.lab-action-msg { font-size: var(--text-sm); }
+.lab-action-error { color: var(--danger); }
+.lab-action-btn, .lab-head .reservation-btn, .lab-idle-row .reservation-btn {
+  font: inherit; font-size: var(--text-sm);
+  background: transparent; color: var(--fg);
+  border: 1px solid var(--control);
+  padding: 0.25rem 0.65rem;
+  cursor: pointer; white-space: nowrap;
+}
+.lab-action-btn:hover:not(:disabled), .lab-head .reservation-btn:hover, .lab-idle-row .reservation-btn:hover {
+  border-color: var(--accent); color: var(--accent);
+}
+.lab-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Reservation in a header row: a badge + its buttons; the reserve form wraps
+   onto its own line when opened. */
+.lab-head .lab-reservation, .lab-idle-row .lab-reservation {
+  margin: 0; min-height: 0; padding: 0; border: none; background: none; color: var(--fg); font-size: var(--text-sm);
+}
+.reservation-badge {
+  font-size: var(--text-xs); white-space: nowrap;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid #e5a50a; color: #e5a50a; /* someone else's: the amber of the reservation banners */
+}
+.lab-reservation.mine .reservation-badge { border-color: var(--accent); color: var(--accent); }
+
+/* ---- node cards ---- */
+.lab-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  padding: 1rem 0 0.5rem;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lab, var(--border));
+  padding: 0.9rem 1rem;
+}
+.card-top { display: flex; align-items: center; gap: 0.5rem; }
+.card-name { font-size: var(--text-xl); font-weight: 700; overflow-wrap: anywhere; }
+.card-lab { font-size: var(--text-xs); color: var(--lab); margin: 0.15rem 0 0 calc(8px + 0.5rem); } /* lines up with the name, past the dot */
+.card-meta { color: var(--dim); font-size: var(--text-sm); margin: 0.35rem 0 0.9rem; }
+.card-state { color: var(--dim); font-size: var(--text-sm); align-self: center; min-width: 3.5rem; }
+
+.card-actions { display: flex; gap: 0.5rem; }
+.card-actions button, .card-actions a {
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--control);
+  background: none;
+  color: var(--fg);
+  font: inherit; font-size: var(--text-sm);
+  padding: 0.4rem;
+  cursor: pointer;
+}
+.card-actions button:hover, .card-actions a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+/* ---- labs that are not deployed ---- */
+.lab-idle { padding: 1.75rem 2rem 0; }
+.lab-idle-title { margin: 0 0 0.4rem; font-size: var(--text-sm); font-weight: 400; color: var(--dim); }
+.lab-idle-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.lab-idle-row:hover { background: #0a0a0a; }
+.lab-idle-row .lab-swatch { opacity: 0.55; }
+.lab-idle-name { font-size: var(--text-md); color: var(--fg); }
+
+/* ---- the lab's colour on its node windows and minimized chips ---- */
+.term-titlebar { border-top: 2px solid var(--lab, transparent); }
+.term-titlebar .lab-swatch { margin-right: 0.5rem; }
+.title-node { color: var(--fg); font-weight: 700; }
+.title-lab { color: var(--lab); }
+.title-suffix { color: var(--dim); }
+.taskbar-chip-lab { border-color: color-mix(in srgb, var(--lab) 55%, var(--control)); }
+.taskbar-chip-lab .lab-swatch { margin-right: 0.45rem; }
+.labs-list-item { border-left: 3px solid var(--lab, transparent); }

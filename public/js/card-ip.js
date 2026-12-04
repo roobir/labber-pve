@@ -15,7 +15,7 @@
   function managedLine(node) {
     if (!node.managed) return '';
     const access = Object.entries(node.managed.access || {}).map(([svc, where]) => `<div>${svc}: ${escapeHtml(where)}</div>`).join('');
-    return `<div class="dim card-managed" style="font-size:0.75rem;">managed network${access ? '' : ' -- reach it via web rp / relay'}${access}</div>`;
+    return `<div class="dim card-managed" style="font-size:var(--text-sm);">managed network${access ? '' : ' -- reach it via web rp / relay'}${access}</div>`;
   }
 
   function renderIpControl(container, labFile, nodeName, node) {

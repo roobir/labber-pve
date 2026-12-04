@@ -12,13 +12,15 @@
   <link rel="stylesheet" href="vendor/jetbrains-mono/latin-400-italic.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/runbooks.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/card-panels.css" />
   <link rel="stylesheet" href="css/setup-wizard.css" />
 </head>
 <body>
   <header class="dash-header">
     <div>
       <div class="brand">LABBER-PVE</div>
-      <div class="dim" style="font-size:0.8rem">Proxmox lab builder</div>
+      <div class="dim" style="font-size:var(--text-md)">Proxmox lab builder</div>
     </div>
     <div class="header-actions">
       <div class="presence" id="presence" title="who is using labber-pve"></div>
@@ -45,7 +47,7 @@
     <div class="stat" title="Configured disk storage usage"><span class="stat-value" id="stat-disk">-</span><span class="stat-label" id="stat-disk-label">disk storage</span></div>
   </div>
 
-  <div id="grid" class="grid"></div>
+  <main id="grid" class="dashboard"></main>
 
   <div id="modal-overlay" class="modal-overlay hidden">
     <div class="term-window">
@@ -160,7 +162,7 @@
                 <span id="topology-info-name">-</span>
                 <button class="term-close" id="topology-info-close" title="close" aria-label="close">&times;</button>
               </div>
-              <div id="topology-info-meta" class="dim" style="font-size:0.75rem"></div>
+              <div id="topology-info-meta" class="dim" style="font-size:var(--text-sm)"></div>
               <div id="topology-info-actions" class="card-actions topology-info-actions"></div>
             </div>
           </div>
@@ -181,7 +183,7 @@
       </div>
       <div class="apihelp-body settings-body">
         <div class="settings-section-title" style="margin-top:0">What this is</div>
-        <div class="dim" style="font-size:0.8rem">
+        <div class="dim" style="font-size:var(--text-md)">
           Lets external automation (curl, Ansible, CI) reach a lab node's
           real management API through this app, at
           <code>/api/relay/&lt;lab&gt;/&lt;node&gt;/&lt;path&gt;</code> --
@@ -202,7 +204,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
      https://labber.example.com/api/relay/the-big-lab/fgt1/api/v2/cmdb/system/status</pre>
 
         <div class="settings-section-title">Try it</div>
-        <div class="dim" style="font-size:0.75rem; margin-bottom:0.5rem">
+        <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.5rem">
           Fires a real request through the relay, from this browser --
           confirms the same path your automation would use actually works
           end to end (relay enabled, token valid, node reachable).
@@ -291,7 +293,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
           <form id="settings-form">
             <div class="settings-panel" data-panel="connection">
               <div class="settings-subsection setupwiz-callout">
-                <div class="dim" style="font-size:0.75rem; margin-bottom:0.4rem;">
+                <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">
                   New install? The setup wizard signs in to Proxmox once as root or an
                   admin (kept in memory for 15 minutes, never saved), checks the
                   environment, and creates labber's own limited user, roles, API token
@@ -314,10 +316,10 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <label class="checkbox-label">
                 <input id="set-verifytls" type="checkbox" /> Verify TLS certificate
               </label>
-              <div id="set-tlspin" class="dim hidden" style="font-size:0.72rem; margin:-0.4rem 0 0.8rem; word-break:break-all;"></div>
+              <div id="set-tlspin" class="dim hidden" style="font-size:var(--text-xs); margin:-0.4rem 0 0.8rem; word-break:break-all;"></div>
 
               <div class="settings-section-title">Console access</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 A real Proxmox username/password, separate from the API token
                 above. Proxmox has a confirmed bug where API tokens aren't
                 accepted for console/termproxy access (bugzilla #6079) --
@@ -334,7 +336,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
             <div class="settings-panel hidden" data-panel="storage">
               <div class="settings-section-title">Disk storage</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 Proxmox storage ID where golden templates and lab clone disks live.
                 Pick an existing storage, or carve a new directory storage out of
                 one (e.g. a subfolder on a dedicated SSD).
@@ -344,7 +346,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               </label>
 
               <div class="settings-subsection">
-                <div class="dim" style="font-size:0.75rem; margin-bottom:0.4rem;">Create a new storage under an existing mount</div>
+                <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">Create a new storage under an existing mount</div>
                 <label>Parent storage
                   <select id="new-storage-parent"></select>
                 </label>
@@ -357,7 +359,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
             <div class="settings-panel hidden" data-panel="templates">
               <div class="settings-section-title">Template VMID auto-pick range</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 Where the templates builder looks for a free VMID by default,
                 instead of Proxmox's own "lowest free ID cluster-wide" (which
                 tends to land right next to your manually-numbered VMs). Doesn't
@@ -373,7 +375,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               </label>
 
               <div class="settings-section-title">Upload rate limit</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 Caps how fast this modal's file upload writes to disk. This app's
                 storage can share a physical disk with other latency-sensitive
                 things (e.g. k3s/etcd on a resource-constrained node) -- a
@@ -386,7 +388,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               </label>
 
               <div class="settings-section-title">Golden templates</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 The template list, versions, defaults and hardware now live in the
                 <strong>Templates</strong> window, together with building a new version.
               </div>
@@ -395,7 +397,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
             <div class="settings-panel hidden" data-panel="guiproxy">
               <div class="settings-section-title">Embedded GUI proxy</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 Lets a running node's real web UI open embedded in an iframe
                 (dashboard's "web rp" button) via a Host-header-routed subdomain,
                 instead of only a plain new-tab link. Requires a wildcard DNS
@@ -423,7 +425,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
           <div class="settings-panel hidden" data-panel="publicapi">
             <div class="settings-section-title">Remote stats API</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
               Exposes a read-only <code>/api/public/stats</code> endpoint (lab
               count, active labs, VM count, Proxmox node CPU/mem/disk) with no
               login required -- for external consumers like a personal homepage's
@@ -444,7 +446,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
             <div class="settings-subsection">
               <div class="settings-section-title">API relay (for automation)</div>
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
                 Lets external automation (curl, scripts, CI) reach a lab
                 node's real management API through this app, via
                 <code>/api/relay/&lt;lab&gt;/&lt;node&gt;/&lt;path&gt;</code>
@@ -475,7 +477,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <div id="relay-tokens-list" class="settings-subsection"></div>
 
               <div class="settings-subsection">
-                <div class="dim" style="font-size:0.75rem; margin-bottom:0.4rem;">Create a token</div>
+                <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">Create a token</div>
                 <form id="relay-token-add-form">
                   <label>Label <input id="relay-token-label" type="text" placeholder="e.g. ansible-controller" autocomplete="off" /></label>
                   <label>Lab scope (blank = any lab) <input id="relay-token-scope" type="text" placeholder="e.g. the-big-lab" autocomplete="off" /></label>
@@ -489,14 +491,14 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
           <div class="settings-panel hidden" data-panel="users">
             <div class="settings-section-title">Users</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
               Accounts that can log in to this dashboard. At least one user
               must always exist -- the last remaining one can't be removed.
             </div>
             <div id="users-list" class="settings-subsection"></div>
 
             <div class="settings-subsection">
-              <div class="dim" style="font-size:0.75rem; margin-bottom:0.4rem;">Add a user</div>
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">Add a user</div>
               <form id="users-add-form">
                 <label>Username <input id="user-add-username" type="text" autocomplete="off" /></label>
                 <label>Password <input id="user-add-password" type="password" autocomplete="new-password" /></label>
@@ -508,7 +510,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
           <div class="settings-panel hidden" data-panel="activity">
             <div class="settings-section-title">Activity</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
               Every change made in this app: who, when, from which address,
               and how it ended -- lab saves, deploys and destroys, node power,
               console sessions opened, runbook runs, Store and settings
@@ -551,7 +553,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
 
           <div class="settings-panel hidden" data-panel="backup">
             <div class="settings-section-title">Backup to a Git repository</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
               Each backup is one commit to a folder of a GitHub, GitHub
               Enterprise or Forgejo / Gitea repository: every lab file, every
               runbook version, the activity log, and settings without their
@@ -595,7 +597,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <label>Day <select id="backup-day"></select></label>
                 <label>Time <input id="backup-time" type="time" /></label>
               </div>
-              <div id="backup-next" class="dim" style="font-size:0.75rem;"></div>
+              <div id="backup-next" class="dim" style="font-size:var(--text-sm);"></div>
 
               <div class="settings-actions">
                 <button type="submit">save</button>
@@ -605,10 +607,10 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <div id="backup-message" class="labs-message" role="status" aria-live="polite"></div>
             </form>
             <div class="settings-section-title">Last backup</div>
-            <div id="backup-last" class="settings-subsection dim" style="font-size:0.8rem;"></div>
+            <div id="backup-last" class="settings-subsection dim" style="font-size:var(--text-md);"></div>
 
             <div class="settings-section-title">Restore from the repository</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
               Brings back labs, runbooks, settings and managed-network reservations from one of the
               backups above. Adds what is missing; nothing here is replaced unless you tick
               <em>overwrite</em>, and replaced files are saved first. Deploy state comes back only for
@@ -625,13 +627,13 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <button type="button" id="restore-run-btn" disabled>restore</button>
             </div>
             <div id="restore-message" class="labs-message" role="status" aria-live="polite"></div>
-            <div id="restore-plan" style="font-size:0.75rem;"></div>
+            <div id="restore-plan" style="font-size:var(--text-sm);"></div>
             <pre id="restore-log" class="mgmt-log hidden"></pre>
           </div>
 
           <div class="settings-panel hidden" data-panel="mgmtnet">
             <div class="settings-section-title">Lab management network (labber gateway)</div>
-            <div class="dim" style="font-size:0.75rem; margin-bottom:0.5rem;">
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.5rem;">
               A small OpenWrt gateway serves DHCP to the isolated lab bridge; labs opt in with
               <code>managed: true</code>. Details: docs/MGMT-NETWORK.md.
             </div>
@@ -653,7 +655,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <button type="button" data-tab="settings">settings</button>
             </div>
             <div class="mgmt-tab" data-tab="access">
-              <div id="mgmt-access-note" class="dim" style="font-size:0.75rem; margin:0.3rem 0;"></div>
+              <div id="mgmt-access-note" class="dim" style="font-size:var(--text-sm); margin:0.3rem 0;"></div>
               <table class="activity-table mgmt-table" id="mgmt-access-table"></table>
               <form id="mgmt-manual-form" class="backup-row" style="margin-top:0.5rem;">
                 <label>Manual reservation: name <input id="mgmt-man-name" type="text" autocomplete="off" /></label>
@@ -665,7 +667,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
             <div class="mgmt-tab hidden" data-tab="leases"><table class="activity-table mgmt-table" id="mgmt-lease-table"></table></div>
             <div class="mgmt-tab hidden" data-tab="events"><table class="activity-table" id="mgmt-event-table"></table></div>
             <div class="mgmt-tab hidden" data-tab="migrate">
-              <div class="dim" style="font-size:0.75rem; margin:0.4rem 0;">
+              <div class="dim" style="font-size:var(--text-sm); margin:0.4rem 0;">
                 Moves one link of a deployed lab onto the managed network (e.g. its mgmt link on the
                 office bridge) or back off it to an external bridge. MAC, NIC model, NIC slot and UUID
                 stay the same -- they are pinned into the lab file first -- so licences survive. Always
@@ -692,7 +694,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 <button type="button" id="mgmt-mig-plan">dry run</button>
                 <button type="button" id="mgmt-mig-apply" disabled>migrate</button>
               </div>
-              <div id="mgmt-mig-out" style="font-size:0.75rem;"></div>
+              <div id="mgmt-mig-out" style="font-size:var(--text-sm);"></div>
               <pre id="mgmt-mig-log" class="mgmt-log hidden"></pre>
             </div>
             <div class="mgmt-tab hidden" data-tab="settings">
@@ -754,14 +756,14 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
             <div class="settings-section-title">About</div>
             <div class="settings-subsection">
               <div><strong>labber-pve</strong> &mdash; Proxmox lab builder</div>
-              <div class="dim" style="font-size:0.8rem; margin-top:0.5rem;">
+              <div class="dim" style="font-size:var(--text-md); margin-top:0.5rem;">
                 Built by Nico Fouch&eacute;.
               </div>
-              <div style="font-size:0.8rem; margin-top:0.5rem;">
+              <div style="font-size:var(--text-md); margin-top:0.5rem;">
                 Source:
                 <a href="https://github.com/roobir/labber-pve" target="_blank" rel="noopener noreferrer">github.com/roobir/labber-pve</a>
               </div>
-              <div class="dim" style="font-size:0.8rem; margin-top:0.5rem;">
+              <div class="dim" style="font-size:var(--text-md); margin-top:0.5rem;">
                 Released under the MIT License.
               </div>
             </div>
@@ -874,7 +876,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
       </div>
       <div class="settings-body">
         <div class="settings-section-title">Golden templates</div>
-        <div class="dim" style="font-size:0.75rem; margin-bottom:0.6rem;">
+        <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
           Each device kind's template versions: the default (&#9733;) is what a
           lab node clones unless it names a <code>version:</code>. Add a template
           you built by hand in Proxmox, rename or remove a version (the template
@@ -884,7 +886,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
         <div id="tpl-list"></div>
 
         <div id="tpl-hw-edit" class="settings-subsection hidden">
-          <div class="dim" id="tpl-hw-edit-title" style="font-size:0.8rem; margin-bottom:0.5rem;"></div>
+          <div class="dim" id="tpl-hw-edit-title" style="font-size:var(--text-md); margin-bottom:0.5rem;"></div>
           <label>Cores <input id="tpl-hw-cores" type="number" min="1" style="width:6rem" /></label>
           <label>Memory (MB) <input id="tpl-hw-memory" type="number" min="1" style="width:8rem" /></label>
           <label>CPU type <input id="tpl-hw-cpu" type="text" placeholder="host" style="width:8rem" /></label>
@@ -951,6 +953,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="vendor/xterm/lib/xterm.js"></script>
   <script src="vendor/xterm-addon-fit/lib/addon-fit.js"></script>
   <script src="vendor/cytoscape/cytoscape.min.js"></script>
+  <script src="js/lab-color.js"></script>
+  <script src="js/window-drag.js"></script>
   <script src="js/window-manager.js"></script>
   <script src="js/keyboard.js"></script>
   <script src="js/terminal-fit.js"></script>
@@ -1012,6 +1016,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/card-ip.js"></script>
   <script src="js/card-identity.js"></script>
   <script src="js/lab-actions.js"></script>
+  <script src="js/lab-header.js"></script>
   <script src="js/dashboard-cards.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

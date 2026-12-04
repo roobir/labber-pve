@@ -48,6 +48,8 @@
     for (const name of labs) {
       const item = document.createElement('div');
       item.className = 'labs-list-item';
+      item.dataset.lab = name;
+      item.style.setProperty('--lab', window.LabColor.labColor(name));
       item.textContent = name;
       item.addEventListener('click', () => selectLab(name, item));
       listEl.appendChild(item);
@@ -91,13 +93,23 @@
     setMessage(`${Object.keys(topo.nodes || {}).length} node(s), ${linkCount} link(s)`);
   }
 
+  // Dashboard shortcut: open (or restore) the viewer straight on one lab.
+  async function openLab(name) {
+    if (WindowManager.isMinimized('topology')) WindowManager.restore('topology');
+    open();
+    await listReady;
+    const item = [...listEl.querySelectorAll('.labs-list-item')].find((el) => el.dataset.lab === name);
+    selectLab(name, item);
+  }
+
+  let listReady = Promise.resolve();
   function open() {
     overlay.classList.remove('hidden');
     currentLab = null;
     nameEl.textContent = 'select a lab';
     setMessage('');
     renderer.hideInfo();
-    loadList();
+    listReady = loadList();
   }
 
   function close() {
@@ -109,7 +121,7 @@
   // graph intact so restoring doesn't need a full reload, same "minimize
   // just hides" idea as every other modal here.
   function minimize() {
-    WindowManager.minimize('topology', overlay, currentLab || 'topology');
+    WindowManager.minimize('topology', overlay, currentLab ? `topology · ${window.LabColor.labName(currentLab)}` : 'topology', { lab: currentLab });
   }
 
   topologyBtn.addEventListener('click', () => {
@@ -123,4 +135,5 @@
   WindowManager.makeDraggable(overlay.querySelector('.term-window'), overlay.querySelector('.term-titlebar'));
   window.addEventListener('resize', renderer.resize);
   window.addEventListener('wm:restored', (e) => { if (e.detail.id === 'topology') renderer.resize(); });
+  window.Topology = { openLab };
 })();

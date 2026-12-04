@@ -54,7 +54,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.6.1 \
+podman run --rm ghcr.io/roobir/labber-pve:0.6.2 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -77,7 +77,7 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.6.1`) rather than `:latest` for anything you depend on.
+(`:0.6.2`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
@@ -181,6 +181,23 @@ file is checked like any save and kept as written. Anything the lab needs
 that this labber doesn't have yet is listed after the import: templates,
 runbooks or runbook versions, and Store entries (licenses, passwords,
 saved configs).
+
+### Telling labs apart
+
+Every lab gets a fixed colour, worked out from its name, so it is the same
+everywhere and never changes while the lab exists. The colour shows on the
+lab's dashboard header and the stripe on each of its node cards. It also
+shows on the title bar of the lab's console and **web rp** windows, on
+their taskbar chips when minimized, and in the labs and topology lists.
+Each card and window also names its lab, so two labs that both have a
+`node1` can't be confused. A lab's header (name, nodes running, node
+types, reservation and the lab-wide buttons) stays pinned while you scroll
+through its cards.
+
+In Proxmox, every lab VM is tagged `labber` and `lab-<name>`. Filter or
+colour by tag in the Proxmox UI (Datacenter → Options → Tag Style) to see
+a lab's VMs together. Tags already on the VM are kept. Labs deployed before
+this feature get their tags on their next **update**.
 
 ## Reaching a node's web UI
 

@@ -1,0 +1,99 @@
+/* Pieces inside a dashboard node card: the Maintenance / Access dropdowns
+   (card-menu.js), the mgmt-IP editor (card-ip.js) and the UUID/MAC identity
+   panel (card-identity.js). Card layout itself is in dashboard.css. */
+
+/* ---- card action dropdowns (Maintenance / Access) ---- */
+/* .card-actions button's flex:1/center styling above applies to the
+   .card-dropdown-toggle for free (still a `button` descendant) -- only the
+   popped-open menu's own item buttons need overriding back to a normal
+   stacked list instead of an evenly-flexed row. */
+.card-dropdown { position: relative; flex: 1; display: flex; }
+.card-dropdown-toggle { width: 100%; }
+.card-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--control);
+}
+.card-dropdown-menu.hidden { display: none; }
+.card-dropdown-menu button {
+  flex: none;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  padding: 0.45rem 0.6rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.card-dropdown-menu button:last-child { border-bottom: none; }
+.card-dropdown-menu button:hover { color: var(--accent); background: rgba(39, 201, 63, 0.08); }
+
+.card-ip { margin-top: 0.6rem; font-size: var(--text-sm); color: var(--dim); }
+.card-ip-set { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.card-ip-change {
+  background: none;
+  border: none;
+  color: var(--dim);
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  padding: 0;
+}
+.card-ip-change:hover { color: var(--accent); }
+.card-ip-form { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.card-ip-form input {
+  background: transparent;
+  border: 1px solid var(--control);
+  color: var(--fg);
+  font-family: inherit;
+  padding: 0.25rem 0.4rem;
+  font-size: var(--text-sm);
+  width: 6.5rem;
+}
+.card-ip-form button {
+  border: 1px solid var(--control);
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.card-ip-form button:hover { border-color: var(--accent); color: var(--accent); }
+.card-ip-error { color: var(--danger); font-size: var(--text-sm); margin-top: 0.2rem; }
+
+/* ---- node identity panel (uuid/mac view+edit+anchor) ---- */
+.card-identity { margin-top: 0.6rem; font-size: var(--text-sm); color: var(--dim); }
+.card-identity.hidden { display: none; }
+.card-identity-body { display: flex; flex-direction: column; gap: 0.3rem; }
+.card-identity-body code { color: var(--fg); word-break: break-all; }
+.card-identity-body input {
+  background: transparent;
+  border: 1px solid var(--control);
+  color: var(--fg);
+  font-family: inherit;
+  padding: 0.25rem 0.4rem;
+  font-size: var(--text-sm);
+}
+.card-identity-body button {
+  align-self: flex-start;
+  border: 1px solid var(--control);
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.card-identity-body button:hover { border-color: var(--accent); color: var(--accent); }
+

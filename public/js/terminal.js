@@ -38,7 +38,7 @@
     term.open(bodyPane);
     fitAddon.fit();
     stopFit = TerminalFit.attach(fitAddon, bodyPane);
-    term.write(`connecting to ${node}...\r\n`);
+    term.write(`connecting to ${node} (${window.LabColor.labName(lab)})...\r\n`);
 
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${window.location.host}/ws/console`);
@@ -83,8 +83,11 @@
   window.addEventListener('resize', () => fitAddon && fitAddon.fit());
   WindowManager.makeDraggable(overlay.querySelector('.term-window'), overlay.querySelector('.term-titlebar'));
 
+  // The title names the lab too, in the lab's colour (lab-color.js): two labs
+  // can both have a "node1", and the console has to say which one it is.
   window.openConsole = function (lab, node) {
-    titleEl.textContent = `${node} (console)`;
+    titleEl.replaceChildren(window.LabColor.nodeTitle(node, lab, 'console'));
+    overlay.querySelector('.term-window').style.setProperty('--lab', window.LabColor.labColor(lab));
     overlay.classList.remove('hidden');
     setTimeout(() => { connect(lab, node); fitAddon && fitAddon.fit(); }, 0);
   };

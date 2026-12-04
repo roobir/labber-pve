@@ -1,8 +1,8 @@
-// The dashboard's per-lab bar under a deployed lab's title: how many of its
-// nodes run, and lab-wide actions -- start all, stop all (graceful, after a
-// confirm), open the lab in the editor. Power goes to POST
+// Lab-wide buttons for the dashboard's lab header (lab-header.js): start all,
+// stop all (graceful, after a confirm), and shortcuts that open this lab in
+// the topology viewer or the editor. Power goes to POST
 // /api/labs/:name/power, which answers at once and works in the background;
-// the dashboard's own poll shows the nodes change. Used by dashboard-cards.js.
+// the dashboard's own poll shows the nodes change.
 (function () {
   function button(label, title, onClick) {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label, title, className: 'lab-action-btn' });
@@ -34,22 +34,22 @@
     window.LabsEditor.selectLab(labFile);
   }
 
-  function bar(labFile, labStatus) {
-    const nodes = Object.values(labStatus.nodes || {});
-    const running = nodes.filter((n) => n.status === 'running').length;
+  // Lab-wide buttons; `running`/`total` decide which power buttons apply.
+  function bar(labFile, { running, total }) {
     const el = document.createElement('div');
     el.className = 'lab-actions';
-    const count = Object.assign(document.createElement('span'), { className: 'dim', textContent: `${running} of ${nodes.length} running` });
     const msg = Object.assign(document.createElement('span'), { className: 'dim lab-action-msg', role: 'status' });
     const start = button('start all', 'start every stopped node of this lab', () => power(labFile, 'start', el, msg));
     const stop = button('stop all', 'gracefully shut down every running node of this lab', () => {
-      if (window.confirm(`Shut down all ${running} running node(s) of ${labFile.replace(/\.lab\.yml$/, '')}?`)) power(labFile, 'stop', el, msg);
+      if (window.confirm(`Shut down all ${running} running node(s) of ${window.LabColor.labName(labFile)}?`)) power(labFile, 'stop', el, msg);
     });
-    start.disabled = running === nodes.length;
+    start.disabled = running === total;
     stop.disabled = running === 0;
-    el.append(count, start, stop, button('open in editor', 'open this lab in the labs window', () => openInEditor(labFile)), msg);
+    el.append(msg, start, stop,
+      button('topology', 'show how this lab is wired', () => window.Topology.openLab(labFile)),
+      button('editor', 'open this lab in the labs window', () => openInEditor(labFile)));
     return el;
   }
 
-  window.LabActions = { bar };
+  window.LabActions = { bar, button, openInEditor };
 })();

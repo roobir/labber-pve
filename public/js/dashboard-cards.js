@@ -1,8 +1,9 @@
-// Renders one lab's node-card grid (or a dim "not deployed" row) for the
-// main dashboard. The card's mgmt-IP editor, power/dropdown menus and
-// UUID/MAC identity panel live in card-ip.js, card-menu.js and
-// card-identity.js; this file assembles them into cards. dashboard.js owns the
-// polling loop and calls `window.DashboardCards.labGroup`/`.notDeployedRow`;
+// Renders one deployed lab for the main dashboard: its one-row header
+// (lab-header.js) and a grid of node cards, each striped in the lab's colour
+// and labelled with the lab's name (lab-color.js). The card's mgmt-IP editor,
+// power/dropdown menus and UUID/MAC identity panel live in card-ip.js,
+// card-menu.js and card-identity.js; this file assembles them into cards.
+// dashboard.js owns the polling loop and calls `window.DashboardCards.labGroup`;
 // the pieces call back into `window.Dashboard.refresh()` after a change,
 // same window.X cross-file convention as labs-editor.js.
 (function () {
@@ -23,6 +24,7 @@
   function nodeCard(labFile, nodeName, node) {
     const el = document.createElement('div');
     el.className = 'card';
+    el.style.setProperty('--lab', window.LabColor.labColor(labFile));
     const running = node.status === 'running';
 
     el.innerHTML = `
@@ -30,6 +32,7 @@
         <span class="dot ${running ? 'running' : ''}" role="img" title="${escapeHtml(node.status || 'unknown')}" aria-label="${escapeHtml(node.status || 'unknown')}"></span>
         <span class="card-name">${escapeHtml(nodeName)}</span>
       </div>
+      <div class="card-lab">${escapeHtml(window.LabColor.labName(labFile))}</div>
       <div class="card-meta">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}</div>
       <div class="card-actions"></div>
       <div class="card-ip"></div>
@@ -40,8 +43,7 @@
 
     if (!running) {
       const span = document.createElement('span');
-      span.className = 'dim';
-      span.style.fontSize = '0.75rem';
+      span.className = 'card-state';
       span.textContent = node.status;
       actions.appendChild(span);
     }
@@ -124,54 +126,19 @@
         }
       }
       actions.appendChild(access.wrap);
-
       renderIpControl(el.querySelector('.card-ip'), labFile, nodeName, node);
     }
 
     return el;
   }
 
-  // Not-deployed labs still get a row here (just their name + a dim status
-  // pill, no node grid -- there's no VM state to show) so the dashboard
-  // reflects every lab file that exists, not only the ones currently live.
-  // Previously refresh() filtered these out entirely, so a lab that had
-  // been deployed and then destroyed simply vanished from view with no way
-  // to tell "destroyed" apart from "never existed" without opening the
-  // separate Labs modal.
-  // The "reserved by ..." notice + reserve/release buttons under a lab's title.
-  function reservationBar(labFile, reservation) {
-    const bar = document.createElement('div');
-    window.Reservations.render(bar, labFile, reservation, { onChange: () => window.Dashboard && window.Dashboard.refresh() });
-    return bar;
-  }
-
-  function notDeployedRow(labFile, labStatus) {
-    const wrap = document.createElement('div');
-    wrap.className = 'lab-group not-deployed';
-    const labName = labFile.replace(/\.lab\.yml$/, '');
-    wrap.innerHTML = `
-      <div class="lab-group-title">
-        lab: <span class="lab-group-name">${escapeHtml(labName)}</span>
-        <span class="dim" style="margin-left:0.6rem">not deployed</span>
-      </div>
-    `;
-    wrap.appendChild(reservationBar(labFile, labStatus && labStatus.reservation));
-    return wrap;
-  }
-
   function labGroup(labFile, labStatus) {
-    const wrap = document.createElement('div');
+    const wrap = document.createElement('section');
     wrap.className = 'lab-group';
-    const labName = labFile.replace(/\.lab\.yml$/, '');
-
-    wrap.innerHTML = `<div class="lab-group-title">lab: <span class="lab-group-name">${escapeHtml(labName)}</span></div>`;
-    wrap.appendChild(reservationBar(labFile, labStatus.reservation));
-    wrap.appendChild(window.LabActions.bar(labFile, labStatus)); // start all / stop all / open in editor
+    wrap.appendChild(window.LabHeader.header(labFile, labStatus));
 
     const cardGrid = document.createElement('div');
-    cardGrid.className = 'grid';
-    cardGrid.style.padding = '0';
-
+    cardGrid.className = 'lab-cards';
     for (const [nodeName, node] of Object.entries(labStatus.nodes)) {
       cardGrid.appendChild(nodeCard(labFile, nodeName, node));
     }
@@ -179,5 +146,5 @@
     return wrap;
   }
 
-  window.DashboardCards = { labGroup, notDeployedRow };
+  window.DashboardCards = { labGroup };
 })();
