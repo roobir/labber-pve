@@ -39,6 +39,7 @@ window.CheckpointsFormat = (function () {
   const MODES = {
     exact: { label: 'exact', hint: 'with RAM: a rollback resumes every node running, where it was' },
     clean: { label: 'clean', hint: 'shut down, disks only: a rollback cold-boots the nodes' },
+    backup: { label: 'backup', hint: 'a zstd backup of every node instead of a snapshot: any disk format, kept apart from the VMs; slower, a rollback restores and cold-boots' },
   };
 
   return { el, button, gb, ago, when, MODES };

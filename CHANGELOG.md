@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.6.6
+
+### Added
+- **Backup checkpoints.** A third checkpoint mode next to exact and clean:
+  instead of a snapshot, a zstd **vzdump backup** of every node on a
+  storage that accepts backups (labber's own, or another such as a NAS).
+  See [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md#backup-mode).
+  - **live** (vzdump snapshot mode): no downtime, the disks as they are
+    at that moment; or **shut down first** (vzdump stop mode): each
+    running node is shut down gracefully, its backup starts and it boots
+    again straight away.
+  - A rollback restores each backup over the node's current VM and
+    cold-boots the nodes, managers first. It also works after the lab was
+    destroyed and redeployed.
+  - Any disk format works (raw full clones too), and the copy lives apart
+    from the VMs' own disks.
+  - Backups run with the storage's pruning off, so they never delete
+    another checkpoint's backup. Partial checkpoints, retry, delete,
+    history and the Checkpoints window work as for snapshots; the window
+    shows each backup's real size.
+  - Checked first: the storage, labber's permissions on it, and room (the
+    lab's last backup checkpoint as the estimate).
+- **README tour** with an animation per feature, and **demo/**: labber
+  against an in-memory Proxmox with invented labs, used to record them
+  (`cd demo && npm install && npm run record`). Not part of the image.
+
+### Upgrading
+- Backup checkpoints need `VM.Backup` on labber's token. Re-run the setup
+  wizard (Settings -> Connection) to add it to the `LabberVM` role; a token
+  with `PVEAdmin` already has it. Until then **verify** shows a warning and
+  everything else keeps working.
+- Restoring a backup replaces the VM's disks: the VM's own snapshots, so
+  snapshot checkpoints of the same lab, are lost on the restored nodes
+  (the check says so first). A restored linked clone becomes a full copy.
+
 ## 0.6.5
 
 ### Added

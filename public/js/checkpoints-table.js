@@ -40,15 +40,17 @@ window.CheckpointsTable = (function () {
     name.append(el('b', '', cp.name), el('span', 'dim', ` ${mode.label}`));
     name.title = mode.hint;
     // Proxmox reports the RAM part's size, not how much disk the snapshot holds.
-    const holds = cp.mode === 'exact' && cp.ramBytes ? `disks + RAM (${gb(cp.ramBytes)} RAM)` : 'disks';
+    const holds = cp.backup ? `backup on ${cp.backup.storage}, ${gb(cp.backup.bytes)}${cp.backup.vzMode === 'stop' ? ', shut down first' : ''}`
+      : cp.mode === 'exact' && cp.ramBytes ? `disks + RAM (${gb(cp.ramBytes)} RAM)` : 'disks';
     const rolled = cp.rollbacks ? ` · rolled back ${cp.rollbacks}× (last ${ago(cp.lastRollbackAt)})` : '';
     const meta = el('div', 'cp-meta dim', `${ago(cp.createdAt)} · ${when(cp.createdAt)} · ${cp.createdBy} · ${holds}${rolled}`);
     const actions = el('div', 'cp-actions');
     const canRollback = cp.status === 'complete' && !cp.missing.length && entry.deployed;
-    if (cp.status === 'partial') actions.append(button('retry failed', 'snapshot only the nodes that failed', () => opts.onRetry(entry.lab, cp.name)));
+    if (cp.status === 'partial') actions.append(button('retry failed', cp.backup ? 'back up only the nodes that failed' : 'snapshot only the nodes that failed', () => opts.onRetry(entry.lab, cp.name)));
     const rb = button('roll back', canRollback ? 'put every node back to this checkpoint' : 'only a complete checkpoint of a deployed lab can be rolled back to', () => opts.onRollback(entry.lab, cp.name), 'cp-danger');
     rb.disabled = busy || !canRollback;
-    actions.append(rb, button('delete', cp.status === 'partial' ? 'discard: delete the snapshots that were taken' : 'delete this checkpoint from every node', () => opts.onDelete(entry.lab, [cp.name])));
+    const what = cp.backup ? 'archives' : 'snapshots';
+    actions.append(rb, button('delete', cp.status === 'partial' ? `discard: delete the ${what} that were taken` : `delete this checkpoint's ${what}`, () => opts.onDelete(entry.lab, [cp.name])));
     for (const b of actions.querySelectorAll('button')) if (busy) b.disabled = true;
     row.append(tick(opts.selection, entry.lab, cp.name, opts.onChange, busy), name, statusBadge(cp), actions, meta);
     if (cp.labChanged) row.append(el('div', 'cp-note dim', 'the lab file changed since this checkpoint: a rollback brings back the old NICs and hardware'));

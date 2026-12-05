@@ -2,13 +2,16 @@
 // state and a snapshot list, patched onto lib/proxmox-client's exports (the
 // checkpoint modules call through that object, so patching it is enough).
 // Also writes a deployed lab (lab file + state) into the test's LABS_DIR.
+// Backups (vzdump archives) live in fake.backups; a restore puts the
+// archive's config back and drops the VM's snapshots, like Proxmox.
 const fs = require('fs');
 const path = require('path');
 const pve = require('../lib/proxmox-client');
 const { writeState } = require('../lib/lab-files');
 
 function installFakePve({ storages = [{ storage: 'labber', type: 'dir' }], availBytes = 500 * 1024 ** 3, perms = { 'VM.Snapshot': 1, 'VM.Snapshot.Rollback': 1 } } = {}) {
-  const fake = { vms: {}, calls: [], failCreate: new Set(), failStop: new Set(), failDelete: new Set(), availBytes, perms };
+  const fake = { vms: {}, calls: [], failCreate: new Set(), failStop: new Set(), failDelete: new Set(), failBackup: new Set(), availBytes, perms, backups: [], seq: 0 };
+  fake.backupStorages = [{ storage: 'nas', type: 'nfs', active: 1, avail: 2000 * 1024 ** 3, total: 4000 * 1024 ** 3 }];
   const vm = (vmid) => {
     if (!fake.vms[vmid]) throw new Error(`VM ${vmid} does not exist`);
     return fake.vms[vmid];
@@ -47,7 +50,33 @@ function installFakePve({ storages = [{ storage: 'labber', type: 'dir' }], avail
       vm(vmid).status = snap.vmstate ? 'running' : 'stopped'; // RAM snapshots resume running
     },
   });
+  installFakeBackups(fake, vm);
   return fake;
+}
+
+function installFakeBackups(fake, vm) {
+  Object.assign(pve, {
+    listBackupStorages: async () => fake.backupStorages,
+    backupVm: async (vmid, { storage, mode, notes }, onLogLine) => {
+      fake.calls.push(['backup', vmid, storage, mode]);
+      if (fake.failBackup.has(vmid)) throw new Error('vzdump: backup write error');
+      for (const pct of [3, 9, 15, 50, 100]) onLogLine(`INFO:  ${pct}% (x GiB of 60 GiB)`);
+      fake.seq += 1;
+      fake.backups.push({ volid: `${storage}:backup/vzdump-qemu-${vmid}-${fake.seq}.vma.zst`, vmid, storage, notes, size: 2 * 1024 ** 3, ctime: Math.floor(Date.now() / 1000), config: { ...vm(vmid).config } });
+    },
+    listBackups: async (storage, vmid) => fake.backups.filter((b) => b.storage === storage && (vmid === undefined || b.vmid === vmid)).map(({ config, ...b }) => b),
+    restoreVm: async (vmid, volid) => {
+      fake.calls.push(['restore', vmid, volid]);
+      const archive = fake.backups.find((b) => b.volid === volid);
+      if (!archive) throw new Error(`no such volume '${volid}'`);
+      if (vm(vmid).status !== 'stopped') throw new Error('VM is running');
+      Object.assign(vm(vmid), { config: { ...archive.config }, snaps: [] });
+    },
+    deleteBackup: async (storage, volid) => {
+      fake.calls.push(['delete-backup', volid]);
+      fake.backups = fake.backups.filter((b) => b.volid !== volid);
+    },
+  });
 }
 
 const QCOW = (vmid) => `labber:base-900-disk-0/${vmid}/vm-${vmid}-disk-0.qcow2,size=60G`;
