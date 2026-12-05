@@ -8,10 +8,11 @@
 // to `attach` to the lab's operation: it replays everything missed so far and
 // then carries on live.
 //
-//   const stream = LabsStream.open({ lab, action, write, clear, status, done, quietIfNone });
+//   const stream = LabsStream.open({ lab, action, options, write, clear, status, done, quietIfNone });
 //   stream.close();   // stop following (does not stop the operation)
 //
 // `action` starts a new operation; omit it to only follow one already running.
+// `options` goes with it (the checkpoint actions: { name, mode } or { names }).
 // Callbacks: write(text), clear(), status(text, isError), done(msg, live) -- `live`
 // is true when the operation was seen running (started here, or still running
 // when we attached), false when only a finished one was replayed; msg is null
@@ -20,7 +21,7 @@ window.LabsStream = (function () {
   const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
   const MAX_RETRIES = 12;
 
-  function open({ lab, action, write, clear, status, done, quietIfNone, WebSocketImpl }) {
+  function open({ lab, action, options, write, clear, status, done, quietIfNone, WebSocketImpl }) {
     const Socket = WebSocketImpl || window.WebSocket;
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const url = `${proto}://${window.location.host}/ws/lab`;
@@ -74,7 +75,7 @@ window.LabsStream = (function () {
       ws.addEventListener('open', () => {
         retries = 0;
         if (!first) status('reconnected -- catching up...');
-        ws.send(JSON.stringify(first && action ? { type: 'run', action, lab } : { type: 'attach', lab }));
+        ws.send(JSON.stringify(first && action ? { type: 'run', action, lab, options } : { type: 'attach', lab }));
       });
       ws.addEventListener('message', (ev) => handle(JSON.parse(ev.data)));
       ws.addEventListener('close', () => {

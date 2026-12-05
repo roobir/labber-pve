@@ -1,0 +1,74 @@
+/* Checkpoints window (public/js/checkpoints*.js): lab list on the left like
+   the topology window, a panel for new/rollback, the list, and a live log. */
+.checkpoints-window { width: min(1100px, 96vw); height: min(760px, 90vh); }
+.cp-top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+#checkpoints-space { font-size: var(--text-sm); }
+
+.cp-list { flex: 1; overflow-y: auto; padding: 0.4rem 0.8rem 1rem; }
+.cp-lab { margin-bottom: 1rem; }
+.cp-lab-head {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: var(--text-lg); font-weight: 500; margin: 0.6rem 0 0.3rem;
+  padding-bottom: 0.3rem; border-bottom: 1px solid var(--border);
+}
+.cp-lab-head .lab-swatch { background: var(--lab); }
+.cp-subhead { font-size: var(--text-sm); margin: 0.6rem 0 0.2rem 1.6rem; }
+.cp-empty { font-size: var(--text-md); padding: 0.4rem 0 0.4rem 1.6rem; }
+
+.cp-row {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(9rem, 1fr) auto auto;
+  align-items: center; gap: 0.2rem 0.6rem;
+  padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--border);
+  font-size: var(--text-md);
+}
+.cp-row:hover { background: var(--card-bg); }
+.cp-row-other .cp-name b { font-weight: 400; }
+.cp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-meta, .cp-note { grid-column: 2 / -1; font-size: var(--text-sm); }
+.cp-actions { display: flex; gap: 0.35rem; justify-content: flex-end; }
+
+.cp-badge {
+  font-size: var(--text-xs); padding: 0.1rem 0.45rem; white-space: nowrap;
+  border: 1px solid var(--control); color: var(--dim);
+}
+.cp-badge-ok { border-color: var(--accent); color: var(--accent); }
+.cp-badge-bad { border-color: var(--danger); color: var(--danger); }
+.cp-badge-busy { border-color: var(--fg); color: var(--fg); }
+
+.cp-error { color: var(--danger); }
+.cp-warn { color: var(--fg); }
+.lab-action-btn.cp-danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+.lab-action-btn.cp-primary { border-color: var(--accent); color: var(--accent); }
+
+.cp-panel {
+  display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border);
+  background: var(--card-bg); font-size: var(--text-md);
+}
+.cp-panel > .lab-action-btn, .cp-check > .lab-action-btn { align-self: flex-start; }
+.cp-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.cp-input {
+  font-size: var(--text-lg); padding: 0.3rem 0.5rem; max-width: 22rem;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--control);
+}
+.cp-modes { display: flex; flex-direction: column; gap: 0.25rem; }
+.cp-mode { cursor: pointer; }
+.cp-check { display: flex; flex-direction: column; gap: 0.25rem; }
+.cp-nodes, .cp-issues { display: flex; flex-direction: column; gap: 0.1rem; font-size: var(--text-sm); }
+
+.cp-log {
+  margin: 0; max-height: 30%; min-height: 5rem; overflow-y: auto;
+  padding: 0.5rem 0.8rem; border-top: 1px solid var(--border);
+  font-size: var(--text-sm); white-space: pre-wrap; background: var(--card-bg);
+}
+
+.cp-history { display: flex; flex-direction: column; max-height: 14rem; overflow-y: auto; }
+.cp-history-row {
+  font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer;
+  background: none; color: var(--fg); border: none; border-bottom: 1px solid var(--border);
+  padding: 0.3rem 0.2rem;
+}
+.cp-history-row:hover { color: var(--accent); }
+.cp-history-row.cp-error { color: var(--danger); }
+.cp-history-ok { color: var(--accent); }

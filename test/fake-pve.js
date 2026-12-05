@@ -11,7 +11,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ALL_PRIVS = ['VM.Allocate', 'VM.Audit', 'VM.Clone', 'VM.Console', 'VM.PowerMgmt', 'VM.Config.CDROM', 'VM.Config.CPU', 'VM.Config.Cloudinit',
-  'VM.Config.Disk', 'VM.Config.HWType', 'VM.Config.Memory', 'VM.Config.Network', 'VM.Config.Options', 'VM.GuestAgent.Audit', 'Sys.Audit', 'Sys.Modify',
+  'VM.Config.Disk', 'VM.Config.HWType', 'VM.Config.Memory', 'VM.Config.Network', 'VM.Config.Options', 'VM.GuestAgent.Audit', 'VM.Snapshot', 'VM.Snapshot.Rollback', 'Sys.Audit', 'Sys.Modify',
   'SDN.Use', 'Datastore.Allocate', 'Datastore.AllocateSpace', 'Datastore.AllocateTemplate', 'Datastore.Audit', 'Permissions.Modify', 'User.Modify', 'Realm.AllocateUser'];
 
 function selfSignedCert() {

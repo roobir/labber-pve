@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.6.5
+
+### Added
+- **Lab checkpoints.** Snapshot every node of a lab under one name, run an
+  upgrade (or anything else), then roll the whole lab back and run it
+  again. A rollback brings back each node's disks, software version, boot
+  volumes, licence and HA state. Made for testing upgrade pipelines over
+  and over. See [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md).
+  - **exact** (default): taken live with each running node's RAM; a
+    rollback resumes every node running, where it was, without a boot.
+  - **clean**: each running node is shut down gracefully (never forced),
+    snapshotted disk-only and started again; a rollback cold-boots the
+    nodes, managers (Panorama, FortiManager, FMC, an SMS) first.
+  - Stopped nodes get a plain disk snapshot either way and stay stopped
+    after a rollback; a lab with every node stopped is recorded as clean.
+  - **Checked before anything changes**: name, labber's permissions, that
+    every disk can be snapshotted (qcow2 on directory storage), and room
+    for the RAM copies. The form shows the result and stays disabled while
+    there is a problem.
+  - **A node that fails does not stop the others.** The checkpoint is then
+    partial: **retry failed** redoes only the failed nodes, **delete**
+    discards it. A partial checkpoint cannot be rolled back to.
+  - A rollback warns when the lab file changed since the checkpoint (old
+    NICs come back; run update afterwards) and refuses when a node was
+    redeployed.
+- **Checkpoints window** (top bar, and **checkpoints** on each lab header):
+  every checkpoint of every lab, plus any other Proxmox snapshot on lab
+  VMs, with age, size of the RAM part and the storage's free space. Tick
+  several and delete them in one go, across labs. More than 3 checkpoints
+  in a lab gets a warning.
+- **History** of checkpoint operations per lab (last 50 runs, with their
+  output), so a run's log survives closing the page or a restart. Each
+  checkpoint shows how often it was rolled back to.
+
+### Upgrading
+- labber's Proxmox token needs `VM.Snapshot` and `VM.Snapshot.Rollback` on
+  the lab VMs. Re-run the setup wizard (Settings -> Connection) to add them
+  to the `LabberVM` role; a token with `PVEAdmin` already has both. Until
+  then **verify** shows a warning ("optional features are off"), and
+  everything else keeps working.
+- Full clones (`full: true`) on a directory storage may be raw files, which
+  Proxmox cannot snapshot; the checkpoint check names them and the fix.
+
 ## 0.6.2
 
 ### Added

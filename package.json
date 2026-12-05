@@ -1,6 +1,6 @@
 {
   "name": "labber-pve",
-  "version": "0.6.2",
+  "version": "0.6.5",
   "private": true,
   "description": "YAML-defined network/security lab builder for Proxmox VE",
   "main": "server.js",

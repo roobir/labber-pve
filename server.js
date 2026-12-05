@@ -23,6 +23,7 @@ const { attachHeartbeat } = require('./lib/ws-heartbeat');
 const { buildLabsRoutes } = require('./routes/labs');
 const { buildNodeOpsRoutes } = require('./routes/node-ops');
 const { buildLabPowerRoutes } = require('./routes/lab-power');
+const { buildCheckpointsRoutes } = require('./routes/checkpoints');
 const { buildSettingsRoutes } = require('./routes/settings');
 const { buildSetupWizardRoutes } = require('./routes/setup-wizard');
 const { buildBridgesStoragesRoutes } = require('./routes/bridges-storages');
@@ -122,6 +123,7 @@ app.get('/', (req, res) => {
 app.use(buildLabsRoutes({ requireAuth, getStats }));
 app.use(buildNodeOpsRoutes({ requireAuth }));
 app.use(buildLabPowerRoutes({ requireAuth }));
+app.use(buildCheckpointsRoutes({ requireAuth }));
 app.use(buildSettingsRoutes({ requireAuth }));
 app.use(buildSetupWizardRoutes({ requireAuth }));
 app.use(buildBridgesStoragesRoutes({ requireAuth }));
