@@ -8,8 +8,94 @@ through Proxmox's own REST API — no libvirt, no host socket mount, no
 privileged container.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard showing a deployed lab" width="800">
+  <img src="docs/media/new-lab.gif" alt="Building a three-node lab in the new-lab wizard and deploying it" width="900">
 </p>
+
+## A quick tour
+
+Recorded against labber's demo harness ([demo/](demo/)): an in-memory
+Proxmox with invented labs, vmids, MACs and documentation-range addresses,
+running labber's real code. `cd demo && npm install && npm run record`
+re-records every animation.
+
+### Build a lab, deploy it
+
+Pick node kinds and versions, wire interfaces into links, **create**, then
+**deploy**: labber clones each node from its golden template, creates the
+lab's bridges, wires every NIC and boots the lab, streaming each step. Every
+lab is also a plain YAML file you can edit.
+
+### See how it is wired
+
+<img src="docs/media/topology.gif" alt="The topology window drawing two labs" width="900">
+
+### Open a device's own web UI inside labber
+
+**Access → web ui** opens the appliance's own GUI in a labber window,
+through labber's reverse proxy, so you need no route to the lab network.
+Recorded on a real labber with a real F5 BIG-IP. See
+[Reaching a node's web UI](#reaching-a-nodes-web-ui).
+
+<img src="docs/media/reverse-proxy.gif" alt="An F5 BIG-IP's own web UI open inside a labber window, browsing to the virtual server list" width="900">
+
+### Snapshot a lab, upgrade, roll back
+
+**Lab checkpoints** snapshot every node under one name. Run your upgrade
+pipeline, roll the whole lab back, and run it again. **exact** keeps each
+node's RAM, so a rollback resumes every node running in seconds. **clean**
+shuts the nodes down first and snapshots only the disks. Everything is
+checked before a VM is touched. See [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md).
+
+<img src="docs/media/checkpoints.gif" alt="Taking an exact checkpoint of a three-node lab and rolling back to it" width="900">
+
+**backup** mode takes a zstd vzdump backup of every node instead of a
+snapshot. It works with any disk format, can live on another storage (a
+NAS), and survives destroying and redeploying the lab.
+
+<img src="docs/media/checkpoint-backup.gif" alt="Taking a backup checkpoint to a NAS storage, shutting each node down first" width="900">
+
+### A managed lab network (labber gateway)
+
+One small OpenWrt VM serves DHCP to an isolated lab management bridge.
+Labs opt in with `managed: true`. Every node gets a reserved address and
+optional port forwards (ssh, https) on the gateway, and you can test the
+gateway, watch leases and events, and run diagnostics from Settings. See
+[docs/MGMT-NETWORK.md](docs/MGMT-NETWORK.md).
+
+<img src="docs/media/labber-mgmt.gif" alt="The lab management network settings: gateway test, DHCP leases, events, and node access" width="900">
+
+### Runbooks
+
+Versioned automation made of serial-console, REST / XML-API and lab steps,
+with built-ins for first boot, licensing and HA on each vendor. The **Store**
+holds passwords, per-node licences and saved configs. See
+[docs/RUNBOOKS.md](docs/RUNBOOKS.md).
+
+<img src="docs/media/runbooks.gif" alt="Searching the runbook library, then the Store and Runs tabs" width="900">
+
+### Golden templates
+
+One template per vendor and version. Build them in the browser from a
+vendor's qcow2, raw, vmdk or ISO, and pick a version per node in a lab.
+
+<img src="docs/media/templates.gif" alt="The templates window listing golden templates per vendor and version" width="900">
+
+### Set Proxmox up in a minute
+
+The **setup wizard** signs in to Proxmox once as an admin (kept in memory
+for at most 15 minutes, never saved), checks the environment, shows a dry
+run, then creates labber's own least-privilege user, roles, token and
+storage. See [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md).
+
+<img src="docs/media/setup-wizard.gif" alt="The setup wizard: certificate check, admin sign-in, dry-run plan, apply" width="900">
+
+### Every change on record
+
+The activity log records who changed what, when, from where and how it
+ended: deploys, consoles, runbook runs, settings and sign-ins. It never
+records values or secrets.
+
+<img src="docs/media/activity.gif" alt="Settings, Activity: the activity log" width="900">
 
 ## Why
 
@@ -30,20 +116,12 @@ privileged container.
   API, versioned and shareable between engineers — and runnable
   automatically right after a lab is deployed.
 
-## Demo
-
-![Deploying an F5 lab with runbooks](docs/screenshots/deploy-f5-bootstrap.gif)
-
-Deploy an F5 lab: clone, wire, and bootstrap it with runbooks (first boot,
-licence, module provisioning, config load), then see who did what in
-Settings -> Activity.
+## More, recorded on real labs
 
 | | |
 |---|---|
-| ![Login](docs/screenshots/login.gif) Single-user (or multi-user) session auth, then straight to the live dashboard | ![Embedded web UI](docs/screenshots/web-rp-f5.gif) `web rp` embeds a node's own real web UI in an iframe — here, F5 BIG-IP's TMUI |
-| ![Browser console](docs/screenshots/console-palo-alto.gif) Console access straight from Proxmox's own termproxy — no SSH, no separate VNC client | ![Topology graph](docs/screenshots/topology.gif) Visualize any lab's wiring as a graph, generated straight from its YAML |
-| ![New lab wizard](docs/screenshots/new-lab-wizard.jpg) Build a topology from a form — pick node kinds, wire interfaces together | ![YAML editor](docs/screenshots/lab-yaml-editor.jpg) Every lab is also just a YAML file, editable directly |
-| ![API relay](docs/screenshots/api-relay.gif) Reach a lab node's real management API through this app — for your own automation, not just the browser | |
+| ![Deploying an F5 lab with runbooks](docs/screenshots/deploy-f5-bootstrap.gif) Deploy an F5 lab and bootstrap it with runbooks: first boot, licence, module provisioning, config load | ![Browser console](docs/screenshots/console-palo-alto.gif) Console access straight from Proxmox's own termproxy: no SSH, no separate VNC client |
+| ![API relay](docs/screenshots/api-relay.gif) Reach a lab node's real management API through labber, for your own automation | |
 
 ## Quick start
 
@@ -54,7 +132,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.6.5 \
+podman run --rm ghcr.io/roobir/labber-pve:0.6.6 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -77,12 +155,14 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.6.5`) rather than `:latest` for anything you depend on.
+(`:0.6.6`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
 (don't commit the filled-in version), then
 `kubectl apply -f k8s/deployment.yaml`.
+
+<img src="docs/media/login.gif" alt="Signing in to labber" width="640">
 
 Then log in, open **Settings -> Connection** and run the **setup wizard**.
 It signs in to Proxmox once as root or an admin. That login is kept in memory
@@ -277,8 +357,9 @@ appliance management interfaces:
   reservations, port forwards, outbound NAT, an event feed and licence-safe
   migration of existing labs (`managed: true` links).
 - [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md) — snapshot a whole
-  lab, run an upgrade, roll back and run it again: exact (with RAM) or clean
-  checkpoints, partial/retry, and a window to clean up old snapshots.
+  lab, run an upgrade, roll back and run it again: exact (with RAM), clean
+  or backup (vzdump) checkpoints, partial/retry, and a window to clean up
+  old ones.
 - [docs/BACKUP.md](docs/BACKUP.md) — monthly / manual backups of
   labs, runbooks, the activity log and settings (never the Store or
   secrets) to a GitHub, GitHub Enterprise or Forgejo / Gitea repository,
@@ -288,6 +369,8 @@ appliance management interfaces:
   checks it runs and how the admin login is protected.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — module layout and
   known limitations.
+- [demo/README.md](demo/README.md) — the demo harness: try the UI against
+  an in-memory Proxmox, and re-record the animations above.
 
 ## Portability (Docker / Podman / k3s / OpenShift)
 

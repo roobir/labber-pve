@@ -25,14 +25,16 @@ Operations stream their output into the window's log, are kept on disk
 closing the page or a restart), run one at a time per lab (never alongside a deploy, update or destroy) and are recorded in
 the activity log.
 
-## Two modes
+## Three modes
 
-| | exact (recommended) | clean |
-|---|---|---|
-| Taking it | live, each running node's RAM is saved with its disks | each running node is shut down (gracefully, never forced), snapshotted, started again |
-| Rolling back | nodes come back **running**, exactly where they were, in seconds | nodes are cold-booted, managers first |
-| Disk cost | the RAM of every running node, plus changed blocks | changed blocks only |
-| Time to take | minutes per big node (16 GB of RAM to write) | shutdown + boot time per node |
+| | exact (recommended) | clean | backup |
+|---|---|---|---|
+| What it is | a Proxmox snapshot with RAM | a Proxmox snapshot of the disks | a zstd **vzdump backup** per node, no snapshot |
+| Taking it | live, each running node's RAM is saved with its disks | each running node is shut down (gracefully, never forced), snapshotted, started again | live, or shut down first (you choose) |
+| Rolling back | nodes come back **running**, exactly where they were, in seconds | nodes are cold-booted, managers first | each backup is restored over its VM, nodes are cold-booted, managers first |
+| Disk cost | the RAM of every running node, plus changed blocks | changed blocks only | every used block, compressed, on a backup storage |
+| Time to take | minutes per big node (16 GB of RAM to write) | shutdown + boot time per node | the time to read every disk |
+| Disk format | qcow2 on directory storage | qcow2 on directory storage | **any** (raw too) |
 
 A stopped node has no RAM to save, so it gets a plain disk snapshot in both
 modes (consistent: it is off) and stays stopped after a rollback. When every
@@ -50,6 +52,35 @@ rollback each node's clock is behind until NTP corrects it.
 A live snapshot *without* RAM is like pulling the power (fine for a
 FortiGate, risky for an F5's mcpd, a Check Point SMS database or Panorama's
 logs), so labber does not offer it.
+
+### Backup mode
+
+A backup checkpoint is the slow, independent one. Use it when a snapshot
+cannot be taken (a raw full clone), when you want the copy away from the
+VMs' own disks (a NAS storage), or when you want a starting point that
+outlives the lab:
+
+- **Where**: any storage of the node that accepts backups (Proxmox:
+  Datacenter -> Storage -> Content: Backup). labber's own storage is picked
+  when it accepts backups, else the first one; the form lets you choose.
+- **How**: *live* (vzdump snapshot mode) backs each node up while it runs:
+  no downtime, but the disks are captured as they are at that moment, as if
+  the power had been cut (fine for a FortiGate, riskier for an F5's mcpd or
+  an SMS database). *Shut down first* (vzdump stop mode) shuts each running
+  node down gracefully, starts the backup and boots the node again straight
+  away: consistent, downtime is one shutdown and boot.
+- **It survives the lab**: a destroyed and redeployed lab can be rolled
+  back: each archive is restored over the new VM. Deleting a backup
+  checkpoint deletes exactly its archives, whether the VMs exist or not.
+- **Rolling back replaces the disks**: the VM's snapshots go with them, so
+  snapshot checkpoints of the same lab are lost on the restored nodes (the
+  check says so). A restored disk is a full copy, so a linked clone becomes
+  a full clone and takes its full size.
+- **Retention**: labber runs vzdump with `remove 0`, so the storage's own
+  pruning never deletes another checkpoint's archive to make room. Archives
+  carry the note `labber checkpoint of <lab> (backup) by <user>: <name>`.
+- **Space**: the check refuses when the storage cannot hold the lab's last
+  backup checkpoint plus 5 GB, and warns when it gets low.
 
 ### Per vendor
 
@@ -72,15 +103,16 @@ Nodes are snapshotted one after another. If one fails, **the others still
 go ahead**, so one run shows every problem. The checkpoint is then
 **partial**:
 
-- **retry failed** snapshots only the nodes that failed (after removing any
-  half-made leftover of the failed attempt);
-- **delete** discards it: the snapshots that were taken are deleted.
+- **retry failed** snapshots (or backs up) only the nodes that failed, after
+  removing any half-made leftover of the failed attempt;
+- **delete** discards it: the snapshots (or archives) that were taken are
+  deleted.
 
 Nothing is deleted automatically. A partial checkpoint cannot be rolled
 back to.
 
 Most failures are caught before anything starts: a disk format that cannot
-be snapshotted, a name already in use, missing permissions, or not enough
+be snapshotted (use backup mode for those), a name already in use, missing permissions, or not enough
 free space for the RAM copies.
 
 ## Rolling back
@@ -129,7 +161,10 @@ longer need.
 ## Permissions
 
 labber's token needs `VM.Snapshot` (take, delete) and `VM.Snapshot.Rollback`
-(roll back) on the lab VMs. Setups made by the setup wizard before this
+(roll back) on the lab VMs, and `VM.Backup` for backup checkpoints. A backup
+storage other than labber's own also needs `Datastore.AllocateSpace` and
+`Datastore.Audit` for the token there (Datacenter -> Permissions, path
+`/storage/<id>`, role `LabberStorageUse`); the check names it when missing. Setups made by the setup wizard before this
 feature lack them. Run the wizard again to add them to the `LabberVM` role.
 **Verify** reports them as a warning ("optional features are off"), not as
 a failure: everything else keeps working. A token with `PVEAdmin` already
@@ -140,7 +175,9 @@ has both.
 - `lib/checkpoints/`: preflight, create/retry, rollback, delete, inventory,
   per-lab records in `<LABS_DIR>/.checkpoints/<lab>.json` (the snapshots
   themselves live in Proxmox)
-- `lib/proxmox-snapshots.js`: the Proxmox snapshot API calls
+- `lib/checkpoints/backup*.js`: backup mode (vzdump, restore, its checks)
+- `lib/proxmox-snapshots.js`, `lib/proxmox-backups.js`: the Proxmox
+  snapshot and vzdump / restore API calls
 - `routes/checkpoints.js`: the window's read-only API. Changes run as lab
   operations over `/ws/lab`: `checkpoint`, `checkpoint-retry`,
   `checkpoint-rollback`, `checkpoint-delete`

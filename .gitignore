@@ -3,3 +3,7 @@ node_modules/
 labs/.state/
 *.log
 .DS_Store
+
+# Demo harness data (demo/server.js) and recorder scratch output
+demo/.data/
+demo/out/

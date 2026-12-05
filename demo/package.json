@@ -1,0 +1,12 @@
+{
+  "name": "labber-pve-demo",
+  "private": true,
+  "description": "Demo harness: labber against an in-memory Proxmox with made-up labs, and the scripts that record the README animations. Never part of the image.",
+  "scripts": {
+    "start": "node server.js",
+    "record": "node record.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

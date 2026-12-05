@@ -13,3 +13,4 @@ k8s
 .env
 .env.*
 npm-debug.log*
+demo

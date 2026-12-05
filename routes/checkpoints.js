@@ -1,7 +1,7 @@
 // Read-only side of lab checkpoints, for the Checkpoints window
 // (public/js/checkpoints*.js):
 //   GET /api/checkpoints                         every lab's checkpoints + other snapshots
-//   GET /api/checkpoints/:lab/preflight?name=&mode=  what a new checkpoint would do
+//   GET /api/checkpoints/:lab/preflight?name=&mode=[&storage=&vzMode=]  what a new checkpoint would do
 //   GET /api/checkpoints/:lab/:name/rollback-preflight
 //   GET /api/checkpoints/:lab/history             past operations with their output
 // Taking, retrying, rolling back and deleting run as lab operations over
@@ -32,7 +32,10 @@ function buildCheckpointsRoutes({ requireAuth }) {
 
   router.get('/api/checkpoints/:lab/preflight', requireAuth, knownLab, async (req, res) => {
     try {
-      res.json(await checkpointPreflight(req.params.lab, { name: String(req.query.name || ''), mode: String(req.query.mode || '') }));
+      const q = req.query;
+      res.json(await checkpointPreflight(req.params.lab, {
+        name: String(q.name || ''), mode: String(q.mode || ''), storage: q.storage ? String(q.storage) : undefined, vzMode: String(q.vzMode || 'snapshot'),
+      }));
     } catch (err) {
       res.status(502).json({ error: `checkpoint check failed: ${err.message}` });
     }

@@ -1,6 +1,7 @@
 // The two panels that open above the Checkpoints list before anything
 // changes: "new checkpoint" (name + mode, then the server's preflight: per
-// node state, RAM to save, free space, blockers and warnings) and "roll back"
+// node state, RAM to save, free space, blockers and warnings; a backup adds
+// the storage and how, checkpoints-backup-form.js) and "roll back"
 // (what the rollback will do, and an explicit confirm). The go button stays
 // disabled while the preflight reports a blocker.
 //
@@ -25,7 +26,8 @@ window.CheckpointsForms = (function () {
     const table = el('div', 'cp-nodes');
     for (const n of nodes) {
       const ram = mode === 'exact' && n.running ? `RAM ${(n.memoryMb / 1024).toFixed(1)} GB` : '';
-      const line = el('div', n.problems.length ? 'cp-error' : '', `${n.node} · ${n.kind || ''} · ${n.running ? 'running' : 'stopped'}${ram ? ` · ${ram}` : ''}`);
+      const skipped = n.excluded && n.excluded.length ? ` · not backed up: ${n.excluded.join(', ')}` : '';
+      const line = el('div', n.problems.length ? 'cp-error' : '', `${n.node} · ${n.kind || ''} · ${n.running ? 'running' : 'stopped'}${ram ? ` · ${ram}` : ''}${skipped}`);
       table.append(line);
     }
     return table;
@@ -59,21 +61,28 @@ window.CheckpointsForms = (function () {
       modes.append(label);
     }
     const result = el('div', 'cp-check dim', 'checking...');
-    const go = button('take checkpoint', 'snapshot every node of the lab', () => onGo({ name: name.value.trim(), mode: modeOf() }), 'cp-primary');
-    go.disabled = true;
     const modeOf = () => (modes.querySelector('input:checked') || {}).value;
+    const extra = window.CheckpointsBackupForm.create(() => check());
+    const options = () => ({ name: name.value.trim(), mode: modeOf(), ...(modeOf() === 'backup' ? extra.values() : {}) });
+    const go = button('take checkpoint', 'snapshot (or back up) every node of the lab', () => onGo(options()), 'cp-primary');
+    go.disabled = true;
 
     let seq = 0;
     async function check() {
       const mine = ++seq;
       go.disabled = true;
       result.replaceChildren(el('span', 'dim', 'checking...'));
+      extra.show(modeOf() === 'backup');
       try {
-        const q = new URLSearchParams({ name: name.value.trim(), mode: modeOf() });
+        const q = new URLSearchParams(Object.entries(options()).filter(([, v]) => v !== undefined));
         const c = await fetchJson(`/api/checkpoints/${encodeURIComponent(lab)}/preflight?${q}`);
         if (mine !== seq) return;
+        if (c.mode === 'backup') extra.update(c);
         const space = c.availBytes != null ? ` · "${c.storage}" has ${gb(c.availBytes)} free` : '';
-        result.replaceChildren(nodeTable(c.nodes, c.mode), el('div', 'dim', `RAM to save: ${gb(c.estimateBytes)}${space}`), issues(c));
+        const size = c.mode === 'backup'
+          ? (c.estimateBytes != null ? `last backup of this lab: ${gb(c.estimateBytes)}` : 'size: every used block, zstd compressed')
+          : `RAM to save: ${gb(c.estimateBytes)}`;
+        result.replaceChildren(nodeTable(c.nodes, c.mode), el('div', 'dim', `${size}${space}`), issues(c));
         go.disabled = c.blockers.length > 0;
       } catch (err) {
         if (mine === seq) result.replaceChildren(el('div', 'cp-error', err.message));
@@ -85,7 +94,7 @@ window.CheckpointsForms = (function () {
 
     const head = el('div', 'cp-panel-head');
     head.append(el('b', '', `new checkpoint of ${window.LabColor.labName(lab)}`), button('cancel', '', () => close(panelEl)));
-    panelEl.replaceChildren(head, name, modes, result, go);
+    panelEl.replaceChildren(head, name, modes, extra.el, result, go);
     name.focus();
     check();
   }
@@ -98,9 +107,12 @@ window.CheckpointsForms = (function () {
     panelEl.replaceChildren(head, body);
     try {
       const c = await fetchJson(`/api/checkpoints/${encodeURIComponent(lab)}/${encodeURIComponent(cpName)}/rollback-preflight`);
-      const what = c.mode === 'exact'
-        ? 'Every node is stopped and comes back running, exactly as it was when the checkpoint was taken.'
-        : 'Every node is stopped, put back, and cold-booted (managers first) if it was running then.';
+      const WHAT = {
+        exact: 'Every node is stopped and comes back running, exactly as it was when the checkpoint was taken.',
+        clean: 'Every node is stopped, put back, and cold-booted (managers first) if it was running then.',
+        backup: 'Every node is stopped, its backup is restored over it (disks and config, as full copies), and it is cold-booted (managers first) if it was running then. Restoring takes a while for big disks.',
+      };
+      const what = WHAT[c.mode] || WHAT.clean;
       const go = button(`roll back ${c.nodes.length} node(s)`, 'everything since the checkpoint is lost', () => onGo(), 'cp-danger');
       go.disabled = c.blockers.length > 0;
       body.replaceChildren(el('div', '', `${what} Everything that happened on these nodes since is lost.`), issues(c), go);

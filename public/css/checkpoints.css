@@ -72,3 +72,9 @@
 .cp-history-row:hover { color: var(--accent); }
 .cp-history-row.cp-error { color: var(--danger); }
 .cp-history-ok { color: var(--accent); }
+
+/* Backup mode: storage picker and live / shut-down-first, under the modes. */
+.cp-backup { display: flex; flex-direction: column; gap: 0.35rem; padding-left: 1.4rem; border-left: 2px solid var(--border); }
+.cp-backup.hidden { display: none; }
+.cp-backup-row { display: flex; align-items: center; gap: 0.5rem; }
+.cp-backup-row .cp-input { width: auto; }
