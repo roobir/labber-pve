@@ -46,6 +46,7 @@
     start.disabled = running === total;
     stop.disabled = running === 0;
     el.append(msg, start, stop,
+      button('checkpoints', 'snapshot this lab, roll it back, or clean up old snapshots', () => window.Checkpoints.open(labFile)),
       button('topology', 'show how this lab is wired', () => window.Topology.openLab(labFile)),
       button('editor', 'open this lab in the labs window', () => openInEditor(labFile)));
     return el;

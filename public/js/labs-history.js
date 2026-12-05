@@ -12,6 +12,8 @@
     'lab.create': 'created', 'lab.import': 'imported', 'lab.duplicate': 'created as a copy', 'lab.save': 'saved',
     'lab.deploy': 'deployed', 'lab.update': 'updated', 'lab.bootstrap': 'bootstrapped', 'lab.destroy': 'destroyed',
     'lab.reserve': 'reserved', 'lab.release': 'released',
+    'lab.checkpoint': 'checkpointed', 'lab.checkpoint-retry': 'checkpoint retried',
+    'lab.checkpoint-rollback': 'rolled back to a checkpoint', 'lab.checkpoint-delete': 'checkpoint deleted',
   };
   let current = null; // the lab shown; a late answer for another lab is dropped
 

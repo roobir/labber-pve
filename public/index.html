@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/dashboard.css" />
   <link rel="stylesheet" href="css/card-panels.css" />
   <link rel="stylesheet" href="css/setup-wizard.css" />
+  <link rel="stylesheet" href="css/checkpoints.css" />
 </head>
 <body>
   <header class="dash-header">
@@ -26,6 +27,7 @@
       <div class="presence" id="presence" title="who is using labber-pve"></div>
       <button class="labs-btn" id="labs-btn">labs</button>
       <button class="labs-btn" id="topology-btn">topology</button>
+      <button class="labs-btn" id="checkpoints-btn">checkpoints</button>
       <button class="labs-btn" id="templates-btn">templates</button>
       <button class="labs-btn" id="runbooks-btn">runbooks</button>
       <button class="labs-btn" id="apihelp-btn">api</button>
@@ -167,6 +169,39 @@
             </div>
           </div>
           <div id="topology-message" class="labs-message" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkpoints-overlay" class="modal-overlay hidden">
+    <div class="term-window checkpoints-window">
+      <div class="term-titlebar">
+        <span>checkpoints</span>
+        <div class="term-titlebar-actions">
+          <button class="term-minimize" id="checkpoints-minimize" title="minimize" aria-label="minimize">&minus;</button>
+          <button class="term-close" id="checkpoints-close" title="close" aria-label="close">&times;</button>
+        </div>
+      </div>
+      <div class="topology-body">
+        <div class="labs-list">
+          <div class="labs-list-items" id="checkpoints-labs-list"></div>
+        </div>
+        <div class="topology-main">
+          <div class="labs-editor-top">
+            <span id="checkpoints-title">all labs</span>
+            <span class="cp-top-actions">
+              <span id="checkpoints-space" class="dim"></span>
+              <button type="button" class="lab-action-btn" id="checkpoints-new" title="snapshot every node of this lab">+ new checkpoint</button>
+              <button type="button" class="lab-action-btn" id="checkpoints-history" title="past checkpoint operations of this lab, with their output" disabled>history</button>
+              <button type="button" class="lab-action-btn" id="checkpoints-delete-selected" disabled>delete selected</button>
+              <button type="button" class="lab-action-btn" id="checkpoints-refresh">refresh</button>
+            </span>
+          </div>
+          <div id="checkpoints-message" class="labs-message" role="status" aria-live="polite"></div>
+          <div id="checkpoints-panel" class="cp-panel hidden"></div>
+          <div id="checkpoints-list" class="cp-list"></div>
+          <pre id="checkpoints-log" class="cp-log hidden" aria-live="polite"></pre>
         </div>
       </div>
     </div>
@@ -1015,6 +1050,12 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/card-menu.js"></script>
   <script src="js/card-ip.js"></script>
   <script src="js/card-identity.js"></script>
+  <script src="js/checkpoints-format.js"></script>
+  <script src="js/checkpoints-table.js"></script>
+  <script src="js/checkpoints-forms.js"></script>
+  <script src="js/checkpoints-run.js"></script>
+  <script src="js/checkpoints-history.js"></script>
+  <script src="js/checkpoints.js"></script>
   <script src="js/lab-actions.js"></script>
   <script src="js/lab-header.js"></script>
   <script src="js/dashboard-cards.js"></script>

@@ -54,7 +54,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.6.2 \
+podman run --rm ghcr.io/roobir/labber-pve:0.6.5 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -77,7 +77,7 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.6.2`) rather than `:latest` for anything you depend on.
+(`:0.6.5`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
@@ -276,6 +276,9 @@ appliance management interfaces:
   small OpenWrt VM serving DHCP to an isolated lab management bridge, with
   reservations, port forwards, outbound NAT, an event feed and licence-safe
   migration of existing labs (`managed: true` links).
+- [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md) — snapshot a whole
+  lab, run an upgrade, roll back and run it again: exact (with RAM) or clean
+  checkpoints, partial/retry, and a window to clean up old snapshots.
 - [docs/BACKUP.md](docs/BACKUP.md) — monthly / manual backups of
   labs, runbooks, the activity log and settings (never the Store or
   secrets) to a GitHub, GitHub Enterprise or Forgejo / Gitea repository,

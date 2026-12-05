@@ -18,7 +18,7 @@ fills in the Connection, Storage and console settings for you.
 
 | Role | Path | Privileges |
 |---|---|---|
-| `LabberVM` | `/vms` | VM.Allocate, Audit, Clone, Console, PowerMgmt, Config.* (CDROM, CPU, Cloudinit, Disk, HWType, Memory, Network, Options), GuestAgent.Audit (VM.Monitor on PVE 8) |
+| `LabberVM` | `/vms` | VM.Allocate, Audit, Clone, Console, PowerMgmt, Config.* (CDROM, CPU, Cloudinit, Disk, HWType, Memory, Network, Options), GuestAgent.Audit (VM.Monitor on PVE 8), Snapshot, Snapshot.Rollback (lab checkpoints; verify only warns when they are missing) |
 | `LabberNode` | `/nodes/<node>` | Sys.Audit, Sys.Modify (create and apply lab bridges) |
 | `LabberStorage` | `/storage/<labber storage>` | Datastore.Allocate, AllocateSpace, AllocateTemplate, Audit |
 | `LabberStorageList` | `/storage` | Datastore.Audit (storage picker) |
