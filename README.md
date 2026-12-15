@@ -1,127 +1,131 @@
-# labber-pve
+<p align="center">
+  <img src="public/favicon.svg" alt="labber-pve" width="72">
+</p>
 
-A YAML-defined network/security lab builder for **Proxmox VE** — clone
-golden VM templates (Palo Alto PAN-OS/Panorama, Check Point, F5, FortiOS,
-Cisco, and more), wire them together with auto-provisioned Linux bridges,
-and get a browser-based console + live status dashboard. Everything runs
-through Proxmox's own REST API — no libvirt, no host socket mount, no
-privileged container.
+<h1 align="center">labber-pve</h1>
+
+<p align="center">
+  <b>Network and security labs on Proxmox VE, described in YAML, built in a browser.</b><br>
+  Palo Alto · Panorama · Check Point · F5 · FortiGate · Cisco · SONiC · Linux
+</p>
+
+<p align="center">
+  <a href="https://github.com/roobir/labber-pve/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/roobir/labber-pve?color=27c93f&labelColor=0d1117"></a>
+  <a href="https://github.com/roobir/labber-pve/pkgs/container/labber-pve"><img alt="image" src="https://img.shields.io/badge/ghcr.io-roobir%2Flabber--pve-27c93f?labelColor=0d1117"></a>
+  <img alt="node" src="https://img.shields.io/badge/node-24-27c93f?labelColor=0d1117">
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-27c93f?labelColor=0d1117"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#a-tour">Tour</a> ·
+  <a href="docs/API.md">API</a> ·
+  <a href="docs/RUNBOOKS.md">Runbooks</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 <p align="center">
   <img src="docs/media/new-lab.gif" alt="Building a three-node lab in the new-lab wizard and deploying it" width="900">
 </p>
 
-## A quick tour
+labber clones golden VM templates into labs, wires them with
+auto-provisioned Linux bridges, and gives you consoles, the devices' own web
+UIs, checkpoints and repeatable device setup in one dashboard. Everything
+goes through Proxmox's own REST API: no libvirt, no host socket mount, no
+privileged container.
 
-Recorded against labber's demo harness ([demo/](demo/)): an in-memory
-Proxmox with invented labs, vmids, MACs and documentation-range addresses,
-running labber's real code. `cd demo && npm install && npm run record`
-re-records every animation.
+| | |
+|---|---|
+| **Build** | A lab is one YAML file; a wizard writes it for you. Deploy clones, wires and boots every node and streams each step. |
+| **Reach** | Serial consoles from Proxmox itself, each appliance's own web UI inside labber, an API relay for your automation. |
+| **Undo** | Checkpoints snapshot (or back up) a whole lab under one name; roll back in seconds. |
+| **Repeat** | Runbooks do first boot, licences, HA and config loads over console and API, on deploy or on demand. |
+| **Share** | Roles (read-only, operator, admin), RADIUS sign-in, reservations, an activity log forwarded to your SIEM. |
+| **Automate** | Personal API tokens, lab operations and console commands over a plain REST API ([docs/API.md](docs/API.md)). |
 
-### Build a lab, deploy it
+## A tour
 
-Pick node kinds and versions, wire interfaces into links, **create**, then
-**deploy**: labber clones each node from its golden template, creates the
-lab's bridges, wires every NIC and boots the lab, streaming each step. Every
-lab is also a plain YAML file you can edit.
+Recorded with labber's demo harness ([demo/](demo/)): an in-memory Proxmox
+with invented labs and documentation-range addresses, running labber's real
+code (`cd demo && npm install && npm run record` re-records every one). The
+ones marked *real lab* were recorded on a real labber with real appliances.
 
-### See how it is wired
+### Build and run labs
 
-<img src="docs/media/topology.gif" alt="The topology window drawing two labs" width="900">
+<table>
+<tr>
+<td width="50%"><b>See how a lab is wired</b><br><img src="docs/media/topology.gif" alt="The topology window drawing two labs"></td>
+<td width="50%"><b>Cards or a table</b>: one row per node, grouped or flat, sortable, filtered<br><img src="docs/media/table-view.gif" alt="Switching the dashboard to the table view, sorting and filtering nodes"></td>
+</tr>
+<tr>
+<td><b>Deploy and bootstrap an F5 lab</b> with runbooks: first boot, licence, provisioning, config load (<i>real lab</i>)<br><img src="docs/screenshots/deploy-f5-bootstrap.gif" alt="Deploying an F5 lab with runbooks"></td>
+<td><b>Golden templates</b>, one per vendor and version, built in the browser from qcow2, raw, vmdk or ISO<br><img src="docs/media/templates.gif" alt="The templates window listing golden templates per vendor and version"></td>
+</tr>
+</table>
 
-### Open a device's own web UI inside labber
+### Reach every device
 
-**Access → web ui** opens the appliance's own GUI in a labber window,
-through labber's reverse proxy, so you need no route to the lab network.
-Recorded on a real labber with a real F5 BIG-IP. See
-[Reaching a node's web UI](#reaching-a-nodes-web-ui).
+<table>
+<tr>
+<td width="50%"><b>A device's own web UI inside labber</b>, through labber's reverse proxy: no route to the lab network needed (<i>real lab</i>, F5 BIG-IP). See <a href="#reaching-a-nodes-web-ui">Reaching a node's web UI</a><br><img src="docs/media/reverse-proxy.gif" alt="An F5 BIG-IP's own web UI open inside a labber window"></td>
+<td width="50%"><b>Consoles</b> straight from Proxmox's termproxy: no SSH, no VNC client (<i>real lab</i>, Palo Alto)<br><img src="docs/screenshots/console-palo-alto.gif" alt="Browser console on a Palo Alto firewall"></td>
+</tr>
+<tr>
+<td><b>A managed lab network</b>: one small OpenWrt gateway gives every node a reserved address and optional ssh / https forwards. See <a href="docs/MGMT-NETWORK.md">docs/MGMT-NETWORK.md</a><br><img src="docs/media/labber-mgmt.gif" alt="The lab management network settings: gateway test, DHCP leases, events, node access"></td>
+<td><b>API relay</b>: reach a lab node's real management API through labber, for your own automation (<i>real lab</i>)<br><img src="docs/screenshots/api-relay.gif" alt="Calling a device API through the labber relay"></td>
+</tr>
+</table>
 
-<img src="docs/media/reverse-proxy.gif" alt="An F5 BIG-IP's own web UI open inside a labber window, browsing to the virtual server list" width="900">
+### Snapshot, upgrade, roll back
 
-### Snapshot a lab, upgrade, roll back
+**Lab checkpoints** snapshot every node under one name: **exact** keeps RAM
+(rollback resumes in seconds), **clean** shuts down first, **backup** writes
+a vzdump archive to any backup storage, a NAS included. See
+[docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md).
 
-**Lab checkpoints** snapshot every node under one name. Run your upgrade
-pipeline, roll the whole lab back, and run it again. **exact** keeps each
-node's RAM, so a rollback resumes every node running in seconds. **clean**
-shuts the nodes down first and snapshots only the disks. Everything is
-checked before a VM is touched. See [docs/LAB-CHECKPOINTS.md](docs/LAB-CHECKPOINTS.md).
+<table>
+<tr>
+<td width="50%"><img src="docs/media/checkpoints.gif" alt="Taking an exact checkpoint of a three-node lab and rolling back to it"></td>
+<td width="50%"><img src="docs/media/checkpoint-backup.gif" alt="Taking a backup checkpoint to a NAS storage, shutting each node down first"></td>
+</tr>
+</table>
 
-<img src="docs/media/checkpoints.gif" alt="Taking an exact checkpoint of a three-node lab and rolling back to it" width="900">
+### Automate
 
-**backup** mode takes a zstd vzdump backup of every node instead of a
-snapshot. It works with any disk format, can live on another storage (a
-NAS), and survives destroying and redeploying the lab.
+<table>
+<tr>
+<td width="50%"><b>Runbooks</b>: versioned console, REST / XML-API and lab steps, with built-ins for every vendor; the <b>Store</b> keeps passwords, licences and configs. See <a href="docs/RUNBOOKS.md">docs/RUNBOOKS.md</a><br><img src="docs/media/runbooks.gif" alt="Searching the runbook library, then the Store and Runs tabs"></td>
+<td width="50%"><b>Personal API tokens</b>: scripts and AI agents act as you, with your role, on deploys, checkpoints and console commands. See <a href="docs/API.md">docs/API.md</a><br><img src="docs/media/api-tokens.gif" alt="Creating a personal API token"></td>
+</tr>
+</table>
 
-<img src="docs/media/checkpoint-backup.gif" alt="Taking a backup checkpoint to a NAS storage, shutting each node down first" width="900">
+### Run it as a team
 
-### A managed lab network (labber gateway)
-
-One small OpenWrt VM serves DHCP to an isolated lab management bridge.
-Labs opt in with `managed: true`. Every node gets a reserved address and
-optional port forwards (ssh, https) on the gateway, and you can test the
-gateway, watch leases and events, and run diagnostics from Settings. See
-[docs/MGMT-NETWORK.md](docs/MGMT-NETWORK.md).
-
-<img src="docs/media/labber-mgmt.gif" alt="The lab management network settings: gateway test, DHCP leases, events, and node access" width="900">
-
-### Runbooks
-
-Versioned automation made of serial-console, REST / XML-API and lab steps,
-with built-ins for first boot, licensing and HA on each vendor. The **Store**
-holds passwords, per-node licences and saved configs. See
-[docs/RUNBOOKS.md](docs/RUNBOOKS.md).
-
-<img src="docs/media/runbooks.gif" alt="Searching the runbook library, then the Store and Runs tabs" width="900">
-
-### Golden templates
-
-One template per vendor and version. Build them in the browser from a
-vendor's qcow2, raw, vmdk or ISO, and pick a version per node in a lab.
-
-<img src="docs/media/templates.gif" alt="The templates window listing golden templates per vendor and version" width="900">
-
-### Set Proxmox up in a minute
-
-The **setup wizard** signs in to Proxmox once as an admin (kept in memory
-for at most 15 minutes, never saved), checks the environment, shows a dry
-run, then creates labber's own least-privilege user, roles, token and
-storage. See [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md).
-
-<img src="docs/media/setup-wizard.gif" alt="The setup wizard: certificate check, admin sign-in, dry-run plan, apply" width="900">
-
-### Every change on record
-
-The activity log records who changed what, when, from where and how it
-ended: deploys, consoles, runbook runs, settings and sign-ins. It never
-records values or secrets.
-
-<img src="docs/media/activity.gif" alt="Settings, Activity: the activity log" width="900">
+<table>
+<tr>
+<td width="50%"><b>Users and roles</b> (read-only, operator, admin) and <b>RADIUS sign-in</b>, e.g. <a href="https://github.com/roobir/radish">Radish</a>, with local accounts as a fallback<br><img src="docs/media/users-and-sign-in.gif" alt="Adding a read-only user, then turning on RADIUS sign-in"></td>
+<td width="50%"><b>Every change on record</b>: who, what, when, from where, and how it ended; never values or secrets; forwarded to syslog if you want<br><img src="docs/media/activity.gif" alt="Settings, Activity: the activity log"></td>
+</tr>
+<tr>
+<td colspan="2"><b>Set Proxmox up in a minute</b>: the setup wizard signs in once as an admin (never saved), checks the environment, shows a dry run and creates labber's own least-privilege user, roles, token and storage. See <a href="docs/SETUP-WIZARD.md">docs/SETUP-WIZARD.md</a><br><img src="docs/media/setup-wizard.gif" alt="The setup wizard: certificate check, admin sign-in, dry-run plan, apply" width="900"></td>
+</tr>
+</table>
 
 ## Why
 
 - **Console access and per-VM status come from Proxmox itself** (its
-  `termproxy`/`vncwebsocket` endpoints — the same ones its own web UI
+  `termproxy`/`vncwebsocket` endpoints, the same ones its own web UI
   uses), not a custom noVNC/SSH bridge.
 - **Cloning is Proxmox's own linked-clone feature**, not hand-managed
   qcow2 overlay files.
 - **A plain HTTPS API client.** Runs anywhere with network access to
-  your Proxmox node — Docker, Podman, k3s/k8s, or OpenShift — without
-  being tied to the hypervisor itself.
-- **Build templates straight from the browser.** Upload a vendor's
-  qcow2/raw/vmdk (or ISO) and the app builds + registers the Proxmox
-  template for you, no SSH or host filesystem access needed.
-- **Runbooks: repeatable device setup.** First boot, passwords, static
-  IPs, licenses, module provisioning and config load/export for the
-  vendors above, driven over each device's serial console and management
-  API, versioned and shareable between engineers — and runnable
-  automatically right after a lab is deployed.
-
-## More, recorded on real labs
-
-| | |
-|---|---|
-| ![Deploying an F5 lab with runbooks](docs/screenshots/deploy-f5-bootstrap.gif) Deploy an F5 lab and bootstrap it with runbooks: first boot, licence, module provisioning, config load | ![Browser console](docs/screenshots/console-palo-alto.gif) Console access straight from Proxmox's own termproxy: no SSH, no separate VNC client |
-| ![API relay](docs/screenshots/api-relay.gif) Reach a lab node's real management API through labber, for your own automation | |
+  your Proxmox node (Docker, Podman, k3s/k8s, OpenShift) without being
+  tied to the hypervisor itself.
+- **Templates from the browser.** Upload a vendor's qcow2/raw/vmdk (or
+  ISO) and labber builds and registers the Proxmox template; no SSH or
+  host filesystem access needed.
+- **Runbooks: repeatable device setup**, versioned and shareable between
+  engineers, runnable automatically right after a lab is deployed.
 
 ## Quick start
 
