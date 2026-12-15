@@ -20,13 +20,14 @@
   // be a flat row of up to 5 buttons per card, which routinely overflowed a
   // card's width once shutdown/identity were added alongside console/web
   // ui/web rp.
-  function makeDropdown(label) {
+  function makeDropdown(label, ariaLabel) {
     const wrap = document.createElement('div');
     wrap.className = 'card-dropdown';
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'card-dropdown-toggle';
-    toggle.textContent = `${label} ▾`;
+    toggle.textContent = label;
+    if (ariaLabel) toggle.setAttribute('aria-label', ariaLabel);
     const menu = document.createElement('div');
     menu.className = 'card-dropdown-menu hidden';
     toggle.addEventListener('click', (e) => {
@@ -64,5 +65,12 @@
     }
   }
 
-  window.CardMenu = { makeDropdown, powerNode };
+  // A non-clickable group title inside a dropdown menu ("Maintenance", "Access").
+  function heading(menu, text, minRole) {
+    const title = Object.assign(document.createElement('div'), { className: 'card-dropdown-heading', textContent: text });
+    if (minRole) window.Role.mark(title, minRole);
+    menu.appendChild(title);
+  }
+
+  window.CardMenu = { makeDropdown, powerNode, heading };
 })();

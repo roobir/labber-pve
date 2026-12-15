@@ -62,7 +62,7 @@ test('the first backup starts an empty repository and commits the allow-listed f
     'labber/settings/api-settings.json', 'labber/settings/backup.json', 'labber/settings/proxmox.json', 'labber/settings/users.json',
   ].sort());
   assert.strictEqual(files['labber/labs/lab-b.lab.yml'], '# keep me\nnodes:\n  n1: { kind: fortios }\n');
-  assert.deepStrictEqual(JSON.parse(files['labber/settings/users.json']), [{ username: 'nico' }]);
+  assert.deepStrictEqual(JSON.parse(files['labber/settings/users.json']), [{ username: 'nico', role: 'admin' }]);
   const everything = JSON.stringify(files);
   for (const secret of ['STORE-SECRET-CONFIG', 'PVE-SECRET', 'PVE-PW', 'good-token', 'passwordHash', 'HASHHASH']) assert.ok(!everything.includes(secret), secret);
   assert.match(fake.commits()[0].message, /manual by nico/);

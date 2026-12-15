@@ -39,7 +39,9 @@
           body: JSON.stringify({ username, password }),
         });
         if (!res.ok) {
-          errorEl.textContent = 'invalid credentials';
+          // 401 wrong name/password, 429 locked out, 503 sign-in server (Radish) unreachable
+          const body = await res.json().catch(() => ({}));
+          errorEl.textContent = body.error || 'invalid credentials';
           return;
         }
         window.location.href = '/';

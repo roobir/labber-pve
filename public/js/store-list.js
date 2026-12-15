@@ -17,7 +17,7 @@
     let entries = [];
 
     function deleteButton(e) {
-      const btn = h('button', { class: 'rb-btn danger' }, 'delete');
+      const btn = h('button', { 'data-min-role': 'operator', class: 'rb-btn danger' }, 'delete');
       btn.addEventListener('click', async () => {
         if (!btn.classList.contains('armed')) {
           const used = await api('GET', `/api/store/${e.name}/usage`).catch(() => []);
@@ -43,7 +43,7 @@
         h('td', { class: 'dim' }, e.description),
         h('td', { class: 'dim' }, detail(e)),
         h('td', {}, h('div', { class: 'rb-row-actions' },
-          h('button', { class: 'rb-btn', onclick: () => show('store-form', { name: e.name }) }, 'edit'),
+          h('button', { 'data-min-role': 'operator', class: 'rb-btn', onclick: () => show('store-form', { name: e.name }) }, 'edit'),
           h('button', { class: 'rb-btn', onclick: () => show('store-form', { name: e.name, duplicate: true }) }, 'duplicate'),
           deleteButton(e))));
     }
@@ -60,7 +60,7 @@
     }
 
     root.append(
-      h('div', { class: 'rb-toolbar' }, search, filter, h('button', { class: 'rb-btn primary', onclick: () => show('store-form', {}) }, '+ add')),
+      h('div', { class: 'rb-toolbar' }, search, filter, h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: () => show('store-form', {}) }, '+ add')),
       h('table', { class: 'rb-table' },
         h('thead', {}, h('tr', {}, ['name', 'type', 'group', 'description', 'value', ''].map((t) => h('th', {}, t)))), tbody));
     load();

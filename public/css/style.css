@@ -109,17 +109,57 @@ a:hover { text-decoration: underline; }
 
 .dash-header {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 1.5rem 2rem;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.1rem 2rem;
   border-bottom: 1px solid var(--border);
 }
 
 .dash-header .brand { margin-bottom: 0; font-size: 1.3rem; }
 
-.header-actions { display: flex; gap: 0.6rem; }
+/* Windows as text tabs; the utilities (settings, api, log out) sit right. */
+.app-tabs { display: flex; gap: 0.2rem; flex: 1; flex-wrap: wrap; }
+.app-tab {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--dim); font: inherit; font-size: var(--text-md);
+  padding: 0.35rem 0.6rem; cursor: pointer;
+}
+.app-tab:hover { color: var(--fg); border-bottom-color: var(--accent); }
+.header-actions { display: flex; gap: 0.6rem; align-items: center; }
+.icon-btn {
+  width: 2rem; height: 2rem; display: grid; place-items: center;
+  background: none; border: 1px solid var(--control); color: var(--dim); cursor: pointer; font-size: var(--text-lg);
+}
+.icon-btn:hover { color: var(--fg); border-color: var(--fg); }
+.user-menu { position: relative; }
+.user-chip {
+  background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-sm);
+  padding: 0.35rem 0.6rem; cursor: pointer; white-space: nowrap;
+}
+.user-chip:hover { border-color: var(--fg); }
+.whoami-role { color: var(--accent); }
+.user-menu-list {
+  position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 50; min-width: 13rem;
+  display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--control);
+}
+.user-menu-list.hidden { display: none; }
+.user-menu-list button {
+  background: none; border: none; color: var(--fg); font: inherit; font-size: var(--text-sm);
+  text-align: left; padding: 0.5rem 0.75rem; cursor: pointer;
+}
+.user-menu-list button:hover { background: rgba(39, 201, 63, 0.08); color: var(--accent); }
+.user-menu-note { border-top: 1px solid var(--border); padding: 0.45rem 0.75rem 0.2rem; font-size: var(--text-xs); color: var(--dim); }
+.user-menu-list .user-menu-logout { color: var(--danger); }
+.presence { display: flex; padding-left: 0.35rem; }
+.presence .presence-user {
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; margin-left: -0.35rem;
+  font-size: var(--text-xs); border: 1px solid #4f7cff; background: #0d1020; color: var(--fg); padding: 0;
+}
+.presence .presence-user.me { border-color: var(--accent); background: #0d1a0d; }
+.presence .presence-user:not(.active) { opacity: 0.5; }
+@media (max-width: 900px) { .dash-header { flex-wrap: wrap; } .app-tabs { order: 3; flex-basis: 100%; } }
 
-.labs-btn, .settings-btn, .logout-btn {
+.labs-btn {
   background: none;
   border: 1px solid var(--control);
   color: var(--dim);
@@ -128,7 +168,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   font-size: var(--text-md);
 }
-.labs-btn:hover, .settings-btn:hover, .logout-btn:hover { color: var(--fg); border-color: var(--fg); }
+.labs-btn:hover { color: var(--fg); border-color: var(--fg); }
 
 /* ---- settings modal ---- */
 /* .settings-window/.settings-body are shared with the templates-overlay
@@ -417,6 +457,11 @@ a:hover { text-decoration: underline; }
 .stat-value.warn { color: #e8b339; }
 .stat-value.crit { color: var(--danger); }
 .stat-label { color: var(--dim); }
+.stat-bar { display: block; height: 3px; width: 7.5rem; margin-top: 0.3rem; background: #1a1a1a; }
+.stat-bar b { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.4s ease-out; }
+.stat-bar b.warn { background: #e8b339; }
+.stat-bar b.crit { background: var(--danger); }
+.stats-bar .stat:not(:has(.stat-bar)) { justify-content: flex-start; }
 
 /* ---- status dots (dashboard cards, labs list) ---- */
 
@@ -687,7 +732,16 @@ a:hover { text-decoration: underline; }
   font-size: var(--text-md);
 }
 
-.labs-editor-actions { display: flex; gap: 0.5rem; }
+.labs-editor-actions { display: flex; gap: 0.5rem; align-items: center; margin-left: auto; }
+/* Grouped actions: save first (primary), then lifecycle, copies (quiet), and the destructive pair last, set apart. */
+.labs-editor-actions .btn-group { display: inline-flex; }
+.labs-editor-actions .btn-group button + button { border-left: none; }
+.labs-editor-actions .danger-group { margin-left: 0.8rem; }
+.labs-editor-actions .danger-group button:not(:disabled) { border-color: #5a2a28; }
+.labs-editor-actions .quiet-group button { border-color: transparent; color: var(--dim); }
+.labs-editor-actions .quiet-group button:hover:not(:disabled) { border-color: var(--control); color: var(--fg); }
+.labs-editor-actions button.primary-action:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.labs-dirty { color: #e8b339; font-size: var(--text-sm); margin-left: 0.5rem; }
 
 .labs-editor-actions button {
   background: none;
@@ -719,12 +773,19 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border);
 }
 
+.yaml-wrap { flex: 0 0 45%; display: flex; min-height: 0; background: #000; border-bottom: 1px solid var(--border); }
+.yaml-gutter {
+  flex: 0 0 auto; min-width: 2.6rem; padding: 0.8rem 0.5rem 0.8rem 0; overflow: hidden; white-space: pre;
+  text-align: right; color: #3d3d3d; font-size: var(--text-md); line-height: 1.5; border-right: 1px solid var(--border); user-select: none;
+}
+.yaml-status { display: flex; gap: 1rem; padding: 0.3rem 0.8rem; border-bottom: 1px solid var(--border); font-size: var(--text-xs); color: var(--dim); }
+.yaml-status:empty { display: none; }
 #labs-yaml {
-  flex: 0 0 45%;
+  flex: 1;
+  line-height: 1.5;
   background: #000;
   color: var(--fg);
   border: none;
-  border-bottom: 1px solid var(--border);
   font-family: inherit;
   font-size: var(--text-md);
   padding: 0.8rem;
@@ -925,3 +986,18 @@ div.tpl-bad { font-size: var(--text-md); margin: 0.4rem 0; }
 input[type="file"]::file-selector-button { font: inherit; font-size: var(--text-md); background: transparent; color: var(--fg); border: 1px solid var(--control); padding: 0.3rem 0.7rem; margin-right: 0.6rem; cursor: pointer; }
 input[type="file"]::file-selector-button:hover { border-color: var(--accent); color: var(--accent); }
 .templates-window .settings-body > .settings-section-title:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+/* --- Roles (public/js/role-gate.js) -------------------------------------
+   Controls a role can't use are hidden; until /api/me answers, every gated
+   control is hidden, so nothing shows and then disappears. */
+body:not([data-role="operator"]):not([data-role="admin"]) [data-min-role="operator"],
+body:not([data-role="admin"]) [data-min-role="admin"] {
+  display: none !important;
+}
+.users-list-row > span:first-child { flex: 1; }
+.users-list-row select { width: auto; }
+.mytokens-form { display: flex; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; }
+.mytokens-form label { flex: 1 1 10rem; }
+.mytokens-form label:nth-child(2) { flex: 0 0 6rem; }
+.syslog-box summary { cursor: pointer; font-size: var(--text-md); }
+.syslog-form { margin-top: 0.6rem; }

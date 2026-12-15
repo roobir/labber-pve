@@ -12,22 +12,25 @@
   // re-rendered independently on save without rebuilding the whole card.
   // Nodes on the labber-managed lab network: say so, and list the gateway's
   // outside addresses for ssh / https / http when port forwards are on.
-  function managedLine(node) {
+  // One aligned label / value row; values other than the mgmt address get a copy button.
+  const kvRow = (label, value, action) => `<span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b>${action}`;
+  const copyBtn = (value) => `<button type="button" class="kv-act kv-copy" data-copy="${escapeHtml(value)}" title="copy" aria-label="copy ${escapeHtml(value)}">⧉</button>`;
+
+  function managedRows(node) {
     if (!node.managed) return '';
-    const access = Object.entries(node.managed.access || {}).map(([svc, where]) => `<div>${svc}: ${escapeHtml(where)}</div>`).join('');
-    return `<div class="dim card-managed" style="font-size:var(--text-sm);">managed network${access ? '' : ' -- reach it via web rp / relay'}${access}</div>`;
+    const access = Object.entries(node.managed.access || {});
+    if (!access.length) return '<span></span><i class="dim">managed network -- reach it via web rp / relay</i><span></span>';
+    return access.map(([svc, where]) => kvRow(svc, where, copyBtn(where))).join('');
   }
 
   function renderIpControl(container, labFile, nodeName, node) {
     if (node.mgmtIp) {
-      container.innerHTML = `
-        <span class="card-ip-set">
-          <span>ip: ${escapeHtml(node.mgmtIp)}:${Number(node.mgmtPort) || 443}</span>
-          <button type="button" class="card-ip-change">change</button>
-        </span>
-        ${managedLine(node)}
-      `;
+      const address = `${node.mgmtIp}:${Number(node.mgmtPort) || 443}`;
+      container.innerHTML = `<div class="card-kv">${kvRow('mgmt', address, '<button type="button" class="kv-act card-ip-change" data-min-role="operator" title="change the mgmt address" aria-label="change the mgmt address">✎</button>')}${managedRows(node)}</div>`;
       container.querySelector('.card-ip-change').addEventListener('click', () => renderIpForm(container, labFile, nodeName, node));
+      for (const button of container.querySelectorAll('.kv-copy')) {
+        button.addEventListener('click', () => navigator.clipboard.writeText(button.dataset.copy).then(() => { button.textContent = '✓'; setTimeout(() => { button.textContent = '⧉'; }, 1200); }));
+      }
       return;
     }
     renderIpForm(container, labFile, nodeName, node);

@@ -81,3 +81,18 @@ test('target filter: the lab itself and its nodes, not labs with a longer name',
   audit.record({ user: 'u', action: 'lab.save', target: 'lab1.lab.yml.bak' });
   assert.deepStrictEqual(audit.query({ target: 'lab1.lab.yml' }).map((e) => e.target), ['lab1.lab.yml/node1', 'lab1.lab.yml']);
 });
+
+test('activity entries are forwarded to syslog when configured', async (t) => {
+  const dgram = require('dgram');
+  const syslog = require('../lib/audit/syslog');
+  const server = dgram.createSocket('udp4');
+  const received = [];
+  server.on('message', (m) => received.push(m.toString()));
+  await new Promise((resolve) => server.bind(0, '127.0.0.1', resolve));
+  t.after(() => { server.close(); syslog.save({ enabled: false }); });
+  assert.throws(() => syslog.save({ enabled: true, host: 'bad host!' }), /host name or IP/);
+  syslog.save({ enabled: true, host: '127.0.0.1', port: server.address().port, protocol: 'udp', format: 'rfc5424' });
+  require('../lib/audit/log').record({ user: 'nico', ip: '10.0.0.9', action: 'lab.deploy', target: 'edge.lab.yml', result: 'ok' });
+  for (let i = 0; i < 50 && !received.length; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.match(received[0], /^<134>1 \S+ \S+ labber-pve - lab\.deploy \[labber@32473 user="nico" ip="10\.0\.0\.9" action="lab\.deploy" target="edge\.lab\.yml" result="ok"/);
+});

@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+- **Roles: read-only, operator, admin.** Read-only users view labs and
+  open consoles and appliance web UIs; operators build, run, power and
+  delete labs, checkpoints, runbooks and the Store, and add operator or
+  read-only users; admins also change settings, templates,
+  authentication and roles, and remove users. Every API route is checked
+  in one place, and the page only shows what a role can use.
+- **Sign-in through RADIUS** (Settings -> Authentication), for example
+  [Radish](https://github.com/roobir/radish), which ships a labber-pve
+  device type: the role comes from the `Class` attribute
+  (`labber-admin` / `labber-operator` / `labber-readonly`), up to three
+  servers, replies without Message-Authenticator refused (Blast-RADIUS).
+  Local accounts stay as a fallback: when RADIUS rejects or doesn't
+  answer, only when it doesn't answer, or never.
+- **Personal API tokens** (user menu -> api & tokens): `Authorization:
+  Bearer lbp_...`, acting as you with your role. Up to 90 days for local
+  accounts, 30 days for RADIUS users. See [docs/API.md](docs/API.md).
+- **API for automation and AI agents:** start and follow deploy /
+  destroy / update / bootstrap / checkpoint operations without a
+  websocket, and **console commands** that type into a node's serial
+  console and return the output (never over a person's session or a
+  running runbook).
+- **Syslog / SIEM forwarding** of the activity log (Settings ->
+  Activity; UDP, TCP or TLS; RFC 5424 or JSON).
+- **Table view** of the dashboard next to the cards, grouped by lab or
+  flat, sortable, with a filter shared by both views.
+- **About -> This server:** version, build commit and running since.
+
+### Changed
+- Dashboard and labs window polish: windows as tabs with one user menu,
+  usage bars on the Proxmox tiles, a quieter lab row, console and web ui
+  as direct buttons on each card (the rest under ⋯), grouped actions,
+  line numbers and a status line in the editor.
+- Node 24.24.0 in the image.
+
+### Upgrading
+- Existing accounts become **admins**; give others their roles under
+  Settings -> Users.
+- No settings change is needed; RADIUS, tokens and syslog are off until
+  configured.
+
 ## 0.6.6
 
 ### Added

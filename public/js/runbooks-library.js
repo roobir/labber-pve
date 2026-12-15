@@ -23,9 +23,9 @@
       v.integrity === 'modified' && h('span', { class: 'rb-badge modified', title: 'the file changed on disk after it was locked' }, 'modified on disk'),
       h('span', { class: 'rb-desc', title: v.changelog ? `changes in ${v.version}: ${v.changelog}` : null }, note),
       h('span', { class: 'rb-row-actions' },
-        h('button', { class: 'rb-btn primary', onclick: () => show('run', { name: rb.name, version: v.version }) }, 'run'),
+        h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: () => show('run', { name: rb.name, version: v.version }) }, 'run'),
         h('button', { class: 'rb-btn', onclick: () => show('editor', { name: rb.name, version: v.version }) }, locked ? 'view' : 'edit'),
-        locked && h('button', { class: 'rb-btn', title: 'start an editable draft of the next version', onclick: () => newVersion(rb.name, v.version) }, 'new version')
+        locked && h('button', { 'data-min-role': 'operator', class: 'rb-btn', title: 'start an editable draft of the next version', onclick: () => newVersion(rb.name, v.version) }, 'new version')
       )
     );
   }
@@ -75,7 +75,7 @@
 
     const search = h('input', { class: 'rb-grow', type: 'text', placeholder: 'search runbooks…', oninput: draw });
     root.append(
-      h('div', { class: 'rb-toolbar' }, search, h('button', { class: 'rb-btn primary', onclick: () => show('editor', { isNew: true }) }, '+ new runbook')),
+      h('div', { class: 'rb-toolbar' }, search, h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: () => show('editor', { isNew: true }) }, '+ new runbook')),
       list
     );
 

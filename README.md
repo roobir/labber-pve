@@ -132,7 +132,7 @@ immediately with no restart.
 
 ```bash
 # 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.6.6 \
+podman run --rm ghcr.io/roobir/labber-pve:0.7.0 \
   node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
 openssl rand -hex 32                                                         # SESSION_SECRET
 
@@ -155,7 +155,7 @@ podman run -d --name labber-pve \
 Everything the app creates (settings, users, the Store, runbooks, lab
 state) lives under `/labs`, so keep that volume across upgrades. To
 update, pull the new image and recreate the container. Pin a version tag
-(`:0.6.6`) rather than `:latest` for anything you depend on.
+(`:0.7.0`) rather than `:latest` for anything you depend on.
 
 k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
 `k8s/secret-example.yaml` with real values and apply it as a Secret
@@ -304,6 +304,27 @@ appliance management interfaces:
   sent from another site's page (including a lab appliance's own web UI
   under the web rp domain) are refused, so a page can't act with your
   session cookie.
+- **Three roles: read-only, operator, admin.** Read-only users view
+  labs, topology and runs and open consoles and appliance web UIs.
+  Operators also build, power, deploy, destroy and delete labs, take
+  and roll back checkpoints, write and run runbooks, use the Store, and
+  add operator or read-only users. Admins also change settings,
+  templates, the mgmt gateway, backup and authentication, change roles
+  and remove users; at least one admin always remains. The server
+  checks every `/api` route in one place (`lib/access/policy.js`;
+  `test/access-policy.expected.txt` pins the role of every route), and
+  the page only hides what a role can't use. Accounts saved before roles
+  existed are admins.
+- **Sign-in through RADIUS (Radish), optional** (Settings ->
+  Authentication). Radish is asked first; the accepting profile returns
+  the role in `Class` (`labber-admin`, `labber-operator`,
+  `labber-readonly`, values configurable), and an accept without one is
+  refused. Up to three servers, tried in order. Replies without a valid
+  Message-Authenticator are refused (Blast-RADIUS). Local accounts stay
+  as a fallback: when Radish rejects or doesn't answer, only when it
+  doesn't answer, or never. RADIUS roles hold for the session (12h);
+  local role changes and removals apply on the next request. Radish
+  ships a `labber-pve` device type with the three profiles and a guide.
 - **The embedded-GUI reverse proxy (`web rp`) is deliberately
   unauthenticated** — it can't check a session, because the browser
   loads it from a different hostname than the dashboard's own cookie
@@ -322,14 +343,16 @@ appliance management interfaces:
   recorded. Entries can't be edited or deleted from the app. They are
   kept in `<LABS_DIR>/.audit/` for `AUDIT_RETENTION_DAYS` (default 90)
   and also printed to stdout as `audit {...}` lines, so the container
-  log keeps its own copy. The labs window shows each lab's last few
+  log keeps its own copy. Admins can also forward every entry to a
+  syslog server or SIEM (Settings -> Activity: UDP, TCP or TLS, RFC 5424
+  or JSON), in the same shape Radish uses. The labs window shows each lab's last few
   changes and who made them, and **most active** charts changes per
   user for the last 7 days, 30 days or all time.
 - **The optional stats API and automation relay are off by default**,
   each behind their own explicit opt-in (see
   [docs/ADVANCED.md](docs/ADVANCED.md)).
 - **Credentials at rest** (Proxmox tokens, user password hashes, relay
-  token hashes) live in `0600`/`0700`-permission JSON files, not
+  token hashes, the RADIUS shared secret) live in `0600`/`0700`-permission JSON files, not
   encrypted, never echoed back to the browser once saved. The **Store**
   holds device passwords and license text the same way: plain JSON,
   `0600`, readable in the UI by any logged-in user (a deliberate
@@ -344,6 +367,8 @@ appliance management interfaces:
 
 ## Further reading
 
+- [docs/API.md](docs/API.md) — personal API tokens, lab operations,
+  console commands and every route scripts and AI agents use.
 - [docs/ADVANCED.md](docs/ADVANCED.md) — remote stats API, the
   automation relay, building templates from a qcow2/ISO, disk storage
   setup, and the full `web rp` walkthrough.

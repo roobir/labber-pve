@@ -7,7 +7,7 @@
    .card-dropdown-toggle for free (still a `button` descendant) -- only the
    popped-open menu's own item buttons need overriding back to a normal
    stacked list instead of an evenly-flexed row. */
-.card-dropdown { position: relative; flex: 1; display: flex; }
+.card-dropdown { position: relative; display: flex; }
 .card-dropdown-toggle { width: 100%; }
 .card-dropdown-menu {
   position: absolute;
@@ -97,3 +97,16 @@
 }
 .card-identity-body button:hover { border-color: var(--accent); color: var(--accent); }
 
+
+/* The ⋯ menu: compact toggle, menu opens to the left edge of the card, group titles. */
+.card-dropdown-toggle { border-color: transparent !important; color: var(--dim) !important; letter-spacing: 0.1em; }
+.card-dropdown-toggle:hover { border-color: var(--control) !important; color: var(--fg) !important; }
+.card-dropdown-menu { right: 0; left: auto; min-width: 10rem; }
+.card-dropdown-heading { padding: 0.35rem 0.6rem 0.15rem; font-size: var(--text-xs); color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Mgmt address and managed forwards as aligned label / value rows. */
+.card-kv { display: grid; grid-template-columns: 3.6rem 1fr auto; gap: 0.15rem 0.5rem; align-items: center; }
+.card-kv b { font-weight: 400; color: var(--fg); overflow-wrap: anywhere; }
+.card-kv i { font-style: normal; }
+.kv-act { text-decoration: none; background: none; border: none; color: #4a4a4a; cursor: pointer; padding: 0 0.2rem; font: inherit; }
+.kv-act:hover { color: var(--accent); }

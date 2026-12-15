@@ -61,18 +61,18 @@
 
     function drawActions() {
       const back = h('button', { class: 'rb-btn', onclick: () => show('library') }, '← library');
-      const run = h('button', { class: 'rb-btn primary', onclick: runIt }, 'run');
+      const run = h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: runIt }, 'run');
       if (current.locked) {
         actions.replaceChildren(back, run,
-          h('button', { class: 'rb-btn', onclick: async () => {
+          h('button', { 'data-min-role': 'operator', class: 'rb-btn', onclick: async () => {
             try {
               const v = await api('POST', `/api/runbooks/${current.name}/${current.version}/new-version`);
               show('editor', { name: current.name, version: v.version });
             } catch (err) { say(err.message, true); }
           } }, 'new version'),
-          h('button', { class: 'rb-btn', onclick: () => extra.replaceChildren(copyForm(current.name, current.version)) }, 'copy as…'));
+          h('button', { 'data-min-role': 'operator', class: 'rb-btn', onclick: () => extra.replaceChildren(copyForm(current.name, current.version)) }, 'copy as…'));
       } else {
-        actions.replaceChildren(back, h('button', { class: 'rb-btn primary', onclick: save }, 'save'),
+        actions.replaceChildren(back, h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: save }, 'save'),
           ...(isNew && !current.name ? [] : [run,
             h('button', { class: 'rb-btn', onclick: () => extra.replaceChildren(lockForm(current.name, current.version, () => show('editor', { name: current.name, version: current.version }))) }, 'lock…'),
             armedDelete]));
