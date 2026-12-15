@@ -91,8 +91,7 @@ const SCENES = {
     await s.click(s.button('nodes & access'), { wait: 1500 });
     await P.keyboard.press('Escape');
     await s.pause(600);
-    await s.click(P.getByRole('button', { name: /Access/ }).first(), { wait: 1200 });
-    await s.moveTo(P.getByText('ssh: 198.51.100.20:20013').first());
+    await s.moveTo(P.getByText('198.51.100.20:20013').first());
     await s.pause(1800);
   },
 
@@ -146,4 +145,5 @@ const SCENES = {
   },
 };
 
-module.exports = { SCENES };
+const { 'setup-wizard': setupWizard, ...beforeWizard } = SCENES;
+module.exports = { SCENES: { ...beforeWizard, ...require('./scenes-070').SCENES_070, 'setup-wizard': setupWizard } };
