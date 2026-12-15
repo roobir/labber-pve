@@ -5,7 +5,7 @@
 # dependency here is plain JavaScript (no native addons), and it avoids running
 # Node under QEMU when cross-building the arm64 image, which is slow and has
 # crashed with "Illegal instruction" on CI runners.
-FROM --platform=$BUILDPLATFORM node:24.22.3-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24.24.0-alpine AS build
 
 WORKDIR /app
 
@@ -40,14 +40,18 @@ RUN mkdir -p /labs/.state && \
 
 # Final image: just the files above (ownership and permissions are carried
 # over by COPY), so there is no RUN step left to emulate on another platform.
-FROM node:24.22.3-alpine
+FROM node:24.24.0-alpine
 
 WORKDIR /app
 
 COPY --from=build /app /app
 COPY --from=build /labs /labs
 
-ENV LABS_DIR=/labs
+# LABBER_COMMIT: the git commit the image is built from (the GitHub workflow passes
+# it), shown in Settings -> About.
+ARG LABBER_COMMIT=""
+ENV LABS_DIR=/labs \
+    LABBER_COMMIT=${LABBER_COMMIT}
 VOLUME /labs
 
 # http-proxy (the web rp reverse proxy) still calls util._extend, which Node 24

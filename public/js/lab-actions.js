@@ -43,12 +43,15 @@
     const stop = button('stop all', 'gracefully shut down every running node of this lab', () => {
       if (window.confirm(`Shut down all ${running} running node(s) of ${window.LabColor.labName(labFile)}?`)) power(labFile, 'stop', el, msg);
     });
-    start.disabled = running === total;
-    stop.disabled = running === 0;
-    el.append(msg, start, stop,
-      button('checkpoints', 'snapshot this lab, roll it back, or clean up old snapshots', () => window.Checkpoints.open(labFile)),
-      button('topology', 'show how this lab is wired', () => window.Topology.openLab(labFile)),
-      button('editor', 'open this lab in the labs window', () => openInEditor(labFile)));
+    // Navigation stays quiet (borderless until hovered); only the power
+    // action that applies is shown, as the one outlined button, last.
+    const quiet = (b) => { b.classList.add('quiet'); return b; };
+    el.append(msg,
+      quiet(button('topology', 'show how this lab is wired', () => window.Topology.openLab(labFile))),
+      quiet(button('checkpoints', 'snapshot this lab, roll it back, or clean up old snapshots', () => window.Checkpoints.open(labFile))),
+      quiet(button('editor', 'open this lab in the labs window', () => openInEditor(labFile))));
+    if (running < total) el.append(window.Role.mark(start, 'operator'));
+    if (running > 0) el.append(window.Role.mark(stop, 'operator'));
     return el;
   }
 

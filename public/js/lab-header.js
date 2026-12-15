@@ -36,15 +36,16 @@
     const head = el('div', 'lab-head');
     head.style.setProperty('--lab', labColor(labFile));
 
-    const count = el('span', 'lab-head-count');
-    count.append(el('b', running ? 'some' : '', String(running)), ` / ${nodes.length} running`);
+    const count = el('span', `lab-head-count${running ? ' some' : ''}`, `${running} / ${nodes.length} running`);
 
     // Two halves: the left one gives way first (the kinds list shortens to
     // "..."), so the buttons only wrap below when the window is truly narrow.
     const main = el('div', 'lab-head-main');
     main.append(el('span', 'lab-swatch'), el('h2', 'lab-head-name', labName(labFile)), count, el('span', 'lab-head-kinds', kindsSummary(nodes)));
     const side = el('div', 'lab-head-side');
-    side.append(reservation(labFile, labStatus), window.LabActions.bar(labFile, { running, total: nodes.length }));
+    const actions = window.LabActions.bar(labFile, { running, total: nodes.length });
+    actions.insertBefore(reservation(labFile, labStatus), actions.querySelector('.quiet'));
+    side.append(actions);
     head.append(main, side);
     return head;
   }

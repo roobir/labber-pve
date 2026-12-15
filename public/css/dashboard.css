@@ -30,9 +30,8 @@
 .lab-head-side { flex: 0 1 auto; max-width: 100%; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem 0.9rem; margin-left: auto; }
 .lab-head-main .lab-swatch { margin-right: -0.35rem; } /* swatch sits with the name, not a gap apart */
 .lab-head-name { margin: 0; white-space: nowrap; font-size: var(--text-xl); font-weight: 700; color: var(--fg); }
-.lab-head-count { font-size: var(--text-sm); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lab-head-count b { font-weight: 400; color: var(--fg); }
-.lab-head-count b.some { color: var(--accent); }
+.lab-head-count { font-size: var(--text-xs); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0.05rem 0.45rem; border: 1px solid var(--border); }
+.lab-head-count.some { color: var(--accent); border-color: #1f4a1c; background: #0c180c; }
 .lab-head-kinds {
   flex: 0 1 auto; min-width: 0;
   font-size: var(--text-sm); color: var(--dim);
@@ -57,6 +56,9 @@
   border-color: var(--accent); color: var(--accent);
 }
 .lab-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Navigation buttons in the lab row: no border until hovered, so the power action stands out. */
+.lab-action-btn.quiet { border-color: transparent; color: var(--dim); }
+.lab-action-btn.quiet:hover { border-color: var(--control); color: var(--fg); }
 
 /* Reservation in a header row: a badge + its buttons; the reserve form wraps
    onto its own line when opened. */
@@ -85,13 +87,16 @@
 }
 .card-top { display: flex; align-items: center; gap: 0.5rem; }
 .card-name { font-size: var(--text-xl); font-weight: 700; overflow-wrap: anywhere; }
-.card-lab { font-size: var(--text-xs); color: var(--lab); margin: 0.15rem 0 0 calc(8px + 0.5rem); } /* lines up with the name, past the dot */
+.card-status { margin-left: auto; font-size: var(--text-xs); color: var(--dim); }
+.card-status.running { color: var(--accent); }
 .card-meta { color: var(--dim); font-size: var(--text-sm); margin: 0.35rem 0 0.9rem; }
 .card-state { color: var(--dim); font-size: var(--text-sm); align-self: center; min-width: 3.5rem; }
 
-.card-actions { display: flex; gap: 0.5rem; }
+.card-actions { display: flex; gap: 0.5rem; align-items: center; }
+.card-actions-spacer { flex: 1; }
+.card-actions button.card-primary { border-color: var(--accent); color: var(--accent); }
 .card-actions button, .card-actions a {
-  flex: 1;
+  flex: 0 0 auto; padding-left: 0.8rem; padding-right: 0.8rem;
   text-align: center;
   border: 1px solid var(--control);
   background: none;
@@ -123,3 +128,31 @@
 .taskbar-chip-lab { border-color: color-mix(in srgb, var(--lab) 55%, var(--control)); }
 .taskbar-chip-lab .lab-swatch { margin-right: 0.45rem; }
 .labs-list-item { border-left: 3px solid var(--lab, transparent); }
+
+/* ---- view toolbar and table view (dashboard-table.js) ---- */
+.dash-toolbar { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 2rem 0; font-size: var(--text-sm); }
+.dash-toolbar.cards-mode .dash-group-label, .dash-toolbar.cards-mode #dash-group { display: none; }
+.seg { display: inline-flex; }
+.seg button { background: none; border: 1px solid var(--control); color: var(--dim); font: inherit; font-size: var(--text-sm); padding: 0.25rem 0.65rem; cursor: pointer; }
+.seg button + button { border-left: none; }
+.seg button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.seg button[aria-pressed="true"] + button { border-left: 1px solid var(--control); }
+#dash-filter { background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-sm); padding: 0.3rem 0.6rem; width: 14rem; }
+.tbl-wrap { padding: 1rem 2rem; overflow-x: auto; }
+.node-table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+.node-table th { text-align: left; font-weight: 400; color: var(--dim); font-size: var(--text-xs); padding: 0.5rem 0.7rem; border-bottom: 1px solid #2a2a2a; white-space: nowrap; }
+.node-table th.tbl-sort { cursor: pointer; user-select: none; }
+.node-table th.tbl-sort:hover { color: var(--fg); }
+.tbl-arrow { color: var(--accent); }
+.node-table td { padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl-node td:first-child { border-left: 3px solid var(--lab); }
+.tbl-node:hover td { background: #0c0c0c; }
+.tbl-lab { color: var(--lab); }
+.tbl-node .dot { display: inline-block; vertical-align: middle; }
+.tbl-group td { padding: 0.6rem 0 0.3rem; border-bottom: none; }
+.tbl-group .lab-head { position: static; margin: 0; }
+.tbl-acts { text-align: right; }
+.tbl-acts button + button { margin-left: 0.35rem; }
+.tbl-acts button { background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-xs); padding: 0.15rem 0.5rem; cursor: pointer; }
+.tbl-acts button:hover { border-color: var(--accent); color: var(--accent); }
+.tbl-acts button.card-primary { border-color: var(--accent); color: var(--accent); }

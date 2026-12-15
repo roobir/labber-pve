@@ -73,7 +73,7 @@
       editing && h('div', { class: 'rb-notice warn' }, 'Renaming breaks any runbook that still uses the old name.'),
       h('div', { class: 'rb-form-grid' }, field('Name', name), field('Type', type), field('Group', group), field('Description', description)),
       fields, groups, errors,
-      h('button', { class: 'rb-btn primary', onclick: save }, 'save'), history);
+      h('button', { 'data-min-role': 'operator', class: 'rb-btn primary', onclick: save }, 'save'), history);
 
     drawType();
     api('GET', '/api/store').then((all) => groups.replaceChildren(...[...new Set(all.map((e) => e.group).filter(Boolean))].map((g) => h('option', { value: g }))));

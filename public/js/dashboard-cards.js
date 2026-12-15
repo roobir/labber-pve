@@ -1,6 +1,6 @@
 // Renders one deployed lab for the main dashboard: its one-row header
 // (lab-header.js) and a grid of node cards, each striped in the lab's colour
-// and labelled with the lab's name (lab-color.js). The card's mgmt-IP editor,
+// (lab-color.js); the table view is dashboard-table.js. The card's mgmt-IP editor,
 // power/dropdown menus and UUID/MAC identity panel live in card-ip.js,
 // card-menu.js and card-identity.js; this file assembles them into cards.
 // dashboard.js owns the polling loop and calls `window.DashboardCards.labGroup`;
@@ -21,114 +21,73 @@
   let cachedGuiDomain = '';
   window.guiDomain().then((d) => { cachedGuiDomain = d; });
 
+  function menuItem(menu, label, title, onClick, minRole) {
+    const item = Object.assign(document.createElement('button'), { type: 'button', textContent: label, title: title || '' });
+    item.addEventListener('click', onClick);
+    if (minRole) window.Role.mark(item, minRole);
+    menu.appendChild(item);
+    return item;
+  }
+
+  // Console and web ui are the everyday actions, so they are buttons; the
+  // rest sits in the ⋯ menu under two headings: Maintenance (identity, node
+  // power -- operators) and Access (web rp, when a GUI domain is set).
   function nodeCard(labFile, nodeName, node) {
     const el = document.createElement('div');
     el.className = 'card';
     el.style.setProperty('--lab', window.LabColor.labColor(labFile));
     const running = node.status === 'running';
+    const state = escapeHtml(node.status || 'unknown');
 
     el.innerHTML = `
       <div class="card-top">
-        <span class="dot ${running ? 'running' : ''}" role="img" title="${escapeHtml(node.status || 'unknown')}" aria-label="${escapeHtml(node.status || 'unknown')}"></span>
+        <span class="dot ${running ? 'running' : ''}" role="img" title="${state}" aria-label="${state}"></span>
         <span class="card-name">${escapeHtml(nodeName)}</span>
+        <span class="card-status ${running ? 'running' : ''}">${state}</span>
       </div>
-      <div class="card-lab">${escapeHtml(window.LabColor.labName(labFile))}</div>
-      <div class="card-meta">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}</div>
+      <div class="card-meta">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}${node.managed ? ' &middot; managed' : ''}</div>
       <div class="card-actions"></div>
       <div class="card-ip"></div>
       <div class="card-identity hidden"></div>
     `;
-
     const actions = el.querySelector('.card-actions');
-
-    if (!running) {
-      const span = document.createElement('span');
-      span.className = 'card-state';
-      span.textContent = node.status;
-      actions.appendChild(span);
+    const webTarget = () => {
+      // A node on the labber-managed lab network isn't reachable from a browser
+      // directly; its https forward on the gateway is (when forwards are on).
+      const viaGateway = node.managed && node.managed.access.https && (Number(node.mgmtPort) || 443) === 443 ? node.managed.access.https : null;
+      return `https://${viaGateway || formatHostPort(node.mgmtIp, Number(node.mgmtPort) || 443)}/`;
+    };
+    if (running) {
+      const consoleBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'card-primary', textContent: 'console' });
+      consoleBtn.addEventListener('click', () => window.openConsole(labFile, nodeName));
+      actions.appendChild(consoleBtn);
+      if (node.mgmtIp) {
+        const webBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'web ui' });
+        webBtn.addEventListener('click', () => window.open(webTarget(), '_blank'));
+        actions.appendChild(webBtn);
+      }
     }
+    actions.appendChild(Object.assign(document.createElement('span'), { className: 'card-actions-spacer' }));
 
-    // --- Maintenance: identity + power control -------------------------------
-    // Grouped separately from Access below since these act on the node's
-    // underlying VM/config rather than reaching its own OS/app -- "identity"
-    // is offered regardless of running state (reading/pinning the SMBIOS
-    // UUID or a NIC's MAC is just VM config, doesn't need the guest booted),
-    // "shutdown"/"start" is whichever applies to the node's current state.
-    const maintenance = makeDropdown('Maintenance');
-
-    const idItem = document.createElement('button');
-    idItem.type = 'button';
-    idItem.textContent = 'identity';
-    idItem.title = 'view/anchor this node\'s UUID + MAC -- some vendor licenses are keyed to these and Proxmox re-randomizes them on every redeploy unless pinned';
-    // Lazy-loaded (only fetched once expanded) since it's a second API call
-    // per card that most views of the dashboard won't need.
-    idItem.addEventListener('click', () => {
+    const more = makeDropdown('⋯', `more for ${nodeName}`);
+    window.CardMenu.heading(more.menu, 'Maintenance', 'operator');
+    menuItem(more.menu, 'identity', "view/anchor this node's UUID + MAC -- some vendor licenses are keyed to these and Proxmox re-randomizes them on every redeploy unless pinned", () => {
       const panel = el.querySelector('.card-identity');
       const willShow = panel.classList.contains('hidden');
       panel.classList.toggle('hidden');
       if (willShow) loadIdentityPanel(panel, labFile, nodeName);
-    });
-    maintenance.menu.appendChild(idItem);
-
-    const powerItem = document.createElement('button');
-    powerItem.type = 'button';
-    if (running) {
-      powerItem.textContent = 'shutdown';
-      powerItem.title = 'gracefully shut down this node\'s VM for maintenance (lab wiring/state is kept -- use "start" to bring it back)';
-      powerItem.addEventListener('click', () => powerNode(labFile, nodeName, 'stop', powerItem));
-    } else {
-      // Every node reaching this branch is still part of a *deployed* lab
-      // (this card only renders inside labGroup(), never for a not-deployed
-      // lab's row) -- its VM exists, it's just not currently running, so
-      // "start" is always a valid action here, unlike the fully-destroyed
-      // case which has no card/vmid to act on at all.
-      powerItem.textContent = 'start';
-      powerItem.addEventListener('click', () => powerNode(labFile, nodeName, 'start', powerItem));
+    }, 'operator');
+    const power = running
+      ? menuItem(more.menu, 'shutdown', 'gracefully shut down this node for maintenance (wiring and state are kept)', () => powerNode(labFile, nodeName, 'stop', power), 'operator')
+      : menuItem(more.menu, 'start', 'start this node', () => powerNode(labFile, nodeName, 'start', power), 'operator');
+    // web rp needs a GUI domain (the gui-proxy listener) and an mgmt IP to point the frame at.
+    if (!(running && node.mgmtIp && cachedGuiDomain)) window.Role.mark(more.wrap, 'operator'); // nothing in it for read-only
+    else {
+      window.CardMenu.heading(more.menu, 'Access');
+      menuItem(more.menu, 'web rp', "open this node's web UI in-page, via the gui-proxy reverse proxy", () => window.openEmbeddedGui({ lab: labFile.replace(/\.lab\.yml$/, ''), name: nodeName }));
     }
-    maintenance.menu.appendChild(powerItem);
-    actions.appendChild(maintenance.wrap);
-
-    // --- Access: reach the node's own console/web UI -------------------------
-    // Only offered once running -- none of these mean anything for a VM
-    // that isn't up.
-    if (running) {
-      const access = makeDropdown('Access');
-
-      const consoleItem = document.createElement('button');
-      consoleItem.type = 'button';
-      consoleItem.textContent = 'console';
-      consoleItem.addEventListener('click', () => window.openConsole(labFile, nodeName));
-      access.menu.appendChild(consoleItem);
-
-      if (node.mgmtIp) {
-        const webItem = document.createElement('button');
-        webItem.type = 'button';
-        webItem.textContent = 'web ui';
-        // A node on the labber-managed lab network isn't reachable from a browser
-        // directly; its https forward on the gateway is (when forwards are on).
-        const viaGateway = node.managed && node.managed.access.https && (Number(node.mgmtPort) || 443) === 443 ? node.managed.access.https : null;
-        webItem.addEventListener('click', () => window.open(`https://${viaGateway || formatHostPort(node.mgmtIp, Number(node.mgmtPort) || 443)}/`, '_blank'));
-        access.menu.appendChild(webItem);
-
-        // Only offered once a GUI domain is configured *and* this node has
-        // an mgmt IP -- without a domain there's no gui-proxy.js listener
-        // for the iframe to hit at all, and without an IP it would just
-        // load a blank "no mgmt IP set" response inside the frame with no
-        // way to surface that error to the user (cross-origin, can't read
-        // the iframe's response). "web ui" above is the fallback either way.
-        if (cachedGuiDomain) {
-          const rpItem = document.createElement('button');
-          rpItem.type = 'button';
-          rpItem.textContent = 'web rp';
-          rpItem.title = 'open this node\'s web UI in-page, via the gui-proxy reverse proxy';
-          rpItem.addEventListener('click', () => window.openEmbeddedGui({ lab: labFile.replace(/\.lab\.yml$/, ''), name: nodeName }));
-          access.menu.appendChild(rpItem);
-        }
-      }
-      actions.appendChild(access.wrap);
-      renderIpControl(el.querySelector('.card-ip'), labFile, nodeName, node);
-    }
-
+    actions.appendChild(more.wrap);
+    if (running) renderIpControl(el.querySelector('.card-ip'), labFile, nodeName, node);
     return el;
   }
 

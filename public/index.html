@@ -23,16 +23,25 @@
       <div class="brand">LABBER-PVE</div>
       <div class="dim" style="font-size:var(--text-md)">Proxmox lab builder</div>
     </div>
+    <nav class="app-tabs" aria-label="windows">
+      <button class="app-tab" id="labs-btn">labs</button>
+      <button class="app-tab" id="topology-btn">topology</button>
+      <button class="app-tab" id="checkpoints-btn">checkpoints</button>
+      <button class="app-tab" id="runbooks-btn">runbooks</button>
+      <button class="app-tab" id="templates-btn" data-min-role="admin">templates</button>
+    </nav>
     <div class="header-actions">
       <div class="presence" id="presence" title="who is using labber-pve"></div>
-      <button class="labs-btn" id="labs-btn">labs</button>
-      <button class="labs-btn" id="topology-btn">topology</button>
-      <button class="labs-btn" id="checkpoints-btn">checkpoints</button>
-      <button class="labs-btn" id="templates-btn">templates</button>
-      <button class="labs-btn" id="runbooks-btn">runbooks</button>
-      <button class="labs-btn" id="apihelp-btn">api</button>
-      <button class="settings-btn" id="settings-btn">settings</button>
-      <button class="logout-btn" id="logout-btn">logout</button>
+      <button class="icon-btn" id="settings-btn" title="settings" aria-label="settings">⚙</button>
+      <div class="user-menu">
+        <button class="user-chip" id="user-chip" aria-haspopup="menu" aria-expanded="false"><span id="whoami"></span> ▾</button>
+        <div class="user-menu-list hidden" id="user-menu-list" role="menu">
+          <button role="menuitem" id="apihelp-btn">api &amp; tokens</button>
+          <button role="menuitem" id="user-menu-settings">settings</button>
+          <div class="user-menu-note" id="user-menu-source"></div>
+          <button role="menuitem" class="user-menu-logout" id="logout-btn">log out</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -44,11 +53,19 @@
     <div class="stat"><span class="stat-value" id="stat-total">-</span><span class="stat-label">total instances</span></div>
     <div class="stat"><span class="stat-value" id="stat-booted">-</span><span class="stat-label">instances booted</span></div>
     <div class="stats-bar-spacer"></div>
-    <div class="stat" title="Proxmox node CPU"><span class="stat-value" id="stat-cpu">-</span><span class="stat-label">proxmox cpu</span></div>
-    <div class="stat" title="Proxmox node memory"><span class="stat-value" id="stat-mem">-</span><span class="stat-label">proxmox mem</span></div>
-    <div class="stat" title="Configured disk storage usage"><span class="stat-value" id="stat-disk">-</span><span class="stat-label" id="stat-disk-label">disk storage</span></div>
+    <div class="stat" title="Proxmox node CPU"><span class="stat-value" id="stat-cpu">-</span><span class="stat-label" id="stat-cpu-label">proxmox cpu</span><span class="stat-bar"><b></b></span></div>
+    <div class="stat" title="Proxmox node memory"><span class="stat-value" id="stat-mem">-</span><span class="stat-label" id="stat-mem-label">proxmox mem</span><span class="stat-bar"><b></b></span></div>
+    <div class="stat" title="Configured disk storage usage"><span class="stat-value" id="stat-disk">-</span><span class="stat-label" id="stat-disk-label">disk storage</span><span class="stat-bar"><b></b></span></div>
   </div>
 
+  <div class="dash-toolbar" id="dash-toolbar">
+    <span class="dim">view</span>
+    <div class="seg" id="dash-view"><button type="button" data-v="cards">cards</button><button type="button" data-v="table">table</button></div>
+    <span class="dim dash-group-label">group</span>
+    <div class="seg" id="dash-group"><button type="button" data-g="lab">by lab</button><button type="button" data-g="none">flat</button></div>
+    <span class="stats-bar-spacer"></span>
+    <input type="search" id="dash-filter" placeholder="filter nodes…" aria-label="filter nodes by lab, name, type or address" />
+  </div>
   <main id="grid" class="dashboard"></main>
 
   <div id="modal-overlay" class="modal-overlay hidden">
@@ -77,8 +94,8 @@
 
       <div class="labs-body">
         <div class="labs-list">
-          <button class="labs-new-btn" id="labs-new-btn">+ new lab</button>
-          <button class="labs-new-btn" id="labs-import-btn" title="add a lab from a .lab.yml file (never replaces an existing lab)">import lab</button>
+          <button class="labs-new-btn" id="labs-new-btn" data-min-role="operator">+ new lab</button>
+          <button class="labs-new-btn" id="labs-import-btn" data-min-role="operator" title="add a lab from a .lab.yml file (never replaces an existing lab)">import lab</button>
           <input type="file" id="labs-import-file" accept=".yml,.yaml" class="hidden" />
           <div class="labs-list-items" id="labs-list"></div>
         </div>
@@ -86,20 +103,18 @@
         <div class="labs-editor" id="labs-editor-pane">
           <div class="labs-editor-top">
             <span id="labs-current-name" class="dim">select a lab</span>
+            <span id="labs-dirty" class="labs-dirty hidden">· unsaved</span>
             <div class="labs-editor-actions">
-              <button id="labs-save-btn" disabled>save</button>
-              <button id="labs-deploy-btn" disabled>deploy</button>
-              <button id="labs-update-btn" disabled>update</button>
-              <button id="labs-bootstrap-btn" disabled title="run (or resume) the runbooks listed under each node's bootstrap:">bootstrap</button>
-              <button id="labs-destroy-btn" class="danger" disabled>destroy</button>
-              <button id="labs-duplicate-btn" disabled title="a copy of the saved lab as a new lab, without node uuid / mac pins and mgmt IPs">duplicate</button>
-              <button id="labs-export-btn" disabled title="download the saved lab file">export</button>
-              <button id="labs-delete-btn" class="danger" disabled>delete</button>
+              <button id="labs-save-btn" class="primary-action" data-min-role="operator" disabled>save</button>
+              <span class="btn-group"><button id="labs-deploy-btn" data-min-role="operator" disabled>deploy</button><button id="labs-update-btn" data-min-role="operator" disabled>update</button><button id="labs-bootstrap-btn" data-min-role="operator" disabled title="run (or resume) the runbooks listed under each node's bootstrap:">bootstrap</button></span>
+              <span class="btn-group quiet-group"><button id="labs-duplicate-btn" data-min-role="operator" disabled title="a copy of the saved lab as a new lab, without node uuid / mac pins and mgmt IPs">duplicate</button><button id="labs-export-btn" data-min-role="operator" disabled title="download the saved lab file">export</button></span>
+              <span class="btn-group danger-group"><button id="labs-destroy-btn" data-min-role="operator" class="danger" disabled>destroy</button><button id="labs-delete-btn" data-min-role="operator" class="danger" disabled>delete</button></span>
             </div>
           </div>
           <div id="labs-reservation" class="lab-reservation"></div>
           <div id="labs-history" class="lab-history"></div>
-          <textarea id="labs-yaml" spellcheck="false" disabled></textarea>
+          <div class="yaml-wrap"><div class="yaml-gutter" id="labs-gutter" aria-hidden="true"></div><textarea id="labs-yaml" spellcheck="false" wrap="off" disabled></textarea></div>
+          <div class="yaml-status" id="labs-status"></div>
           <div id="labs-message" class="labs-message" role="status" aria-live="polite"></div>
           <div id="labs-output" class="labs-output"></div>
         </div>
@@ -192,9 +207,9 @@
             <span id="checkpoints-title">all labs</span>
             <span class="cp-top-actions">
               <span id="checkpoints-space" class="dim"></span>
-              <button type="button" class="lab-action-btn" id="checkpoints-new" title="snapshot every node of this lab">+ new checkpoint</button>
+              <button type="button" class="lab-action-btn" id="checkpoints-new" data-min-role="operator" title="snapshot every node of this lab">+ new checkpoint</button>
               <button type="button" class="lab-action-btn" id="checkpoints-history" title="past checkpoint operations of this lab, with their output" disabled>history</button>
-              <button type="button" class="lab-action-btn" id="checkpoints-delete-selected" disabled>delete selected</button>
+              <button type="button" class="lab-action-btn" id="checkpoints-delete-selected" data-min-role="operator" disabled>delete selected</button>
               <button type="button" class="lab-action-btn" id="checkpoints-refresh">refresh</button>
             </span>
           </div>
@@ -210,21 +225,36 @@
   <div id="apihelp-overlay" class="modal-overlay hidden">
     <div class="term-window apihelp-window">
       <div class="term-titlebar">
-        <span>api relay</span>
+        <span>api &amp; tokens</span>
         <div class="term-titlebar-actions">
           <button class="term-minimize" id="apihelp-minimize" title="minimize" aria-label="minimize">&minus;</button>
           <button class="term-close" id="apihelp-close" title="close" aria-label="close">&times;</button>
         </div>
       </div>
       <div class="apihelp-body settings-body">
-        <div class="settings-section-title" style="margin-top:0">What this is</div>
+        <div class="settings-section-title" style="margin-top:0">Your API tokens</div>
+        <div class="dim" style="font-size:var(--text-md)">
+          For scripts and for Claude (the labber MCP tools): a token acts as you, with your role,
+          on labber's own API. Send it as <code>Authorization: Bearer lbp_...</code>. Up to
+          <span id="mytokens-max">90</span> days; it is shown once, so copy it then. See docs/API.md.
+        </div>
+        <div id="mytokens-list" class="settings-subsection"></div>
+        <form id="mytokens-form" class="mytokens-form">
+          <label>Label <input id="mytokens-label" type="text" placeholder="claude on my laptop" autocomplete="off" /></label>
+          <label>Days <input id="mytokens-days" type="number" min="1" /></label>
+          <button type="submit">create token</button>
+        </form>
+        <pre id="mytokens-new" class="apihelp-code hidden"></pre>
+        <div id="mytokens-message" class="labs-message" role="status" aria-live="polite"></div>
+
+        <div class="settings-section-title">Device API relay</div>
         <div class="dim" style="font-size:var(--text-md)">
           Lets external automation (curl, Ansible, CI) reach a lab node's
           real management API through this app, at
           <code>/api/relay/&lt;lab&gt;/&lt;node&gt;/&lt;path&gt;</code> --
           plain pass-through, no stored device credentials. Off by default;
           needs a token.
-          <button type="button" id="apihelp-open-settings" class="apihelp-link-btn">enable + create a token &rarr;</button>
+          <button type="button" id="apihelp-open-settings" data-min-role="admin" class="apihelp-link-btn">enable + create a token &rarr;</button>
         </div>
 
         <div class="settings-section-title">Example</div>
@@ -312,15 +342,16 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
       </div>
       <div class="settings-body">
         <div class="settings-nav" id="settings-nav">
-          <div class="settings-nav-item active" data-panel="connection">Connection</div>
-          <div class="settings-nav-item" data-panel="storage">Storage</div>
-          <div class="settings-nav-item" data-panel="templates">Templates</div>
-          <div class="settings-nav-item" data-panel="guiproxy">GUI Proxy</div>
-          <div class="settings-nav-item" data-panel="publicapi">Public API</div>
-          <div class="settings-nav-item" data-panel="users">Users</div>
-          <div class="settings-nav-item" data-panel="activity">Activity</div>
-          <div class="settings-nav-item" data-panel="backup">Backup</div>
-          <div class="settings-nav-item" data-panel="mgmtnet">Lab mgmt network</div>
+          <div class="settings-nav-item active" data-panel="connection" data-min-role="admin">Connection</div>
+          <div class="settings-nav-item" data-panel="storage" data-min-role="admin">Storage</div>
+          <div class="settings-nav-item" data-panel="templates" data-min-role="admin">Templates</div>
+          <div class="settings-nav-item" data-panel="guiproxy" data-min-role="admin">GUI Proxy</div>
+          <div class="settings-nav-item" data-panel="publicapi" data-min-role="admin">Public API</div>
+          <div class="settings-nav-item" data-panel="users" data-min-role="operator">Users</div>
+          <div class="settings-nav-item" data-panel="activity" data-min-role="operator">Activity</div>
+          <div class="settings-nav-item" data-panel="backup" data-min-role="admin">Backup</div>
+          <div class="settings-nav-item" data-panel="mgmtnet" data-min-role="admin">Lab mgmt network</div>
+          <div class="settings-nav-item" data-panel="auth" data-min-role="admin">Authentication</div>
           <div class="settings-nav-item" data-panel="about">About</div>
         </div>
 
@@ -527,8 +558,11 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
           <div class="settings-panel hidden" data-panel="users">
             <div class="settings-section-title">Users</div>
             <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
-              Accounts that can log in to this dashboard. At least one user
-              must always exist -- the last remaining one can't be removed.
+              Local accounts that can log in to this dashboard. Read-only users
+              view labs and open consoles; operators build and run labs and can
+              add operator or read-only users; admins also change settings and
+              templates, change roles and remove users. One admin must always remain.
+              People signed in through RADIUS get their role from Radish and are not listed here.
             </div>
             <div id="users-list" class="settings-subsection"></div>
 
@@ -537,9 +571,60 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               <form id="users-add-form">
                 <label>Username <input id="user-add-username" type="text" autocomplete="off" /></label>
                 <label>Password <input id="user-add-password" type="password" autocomplete="new-password" /></label>
+                <label>Role
+                  <select id="user-add-role">
+                    <option value="readonly">read-only</option>
+                    <option value="operator">operator</option>
+                    <option value="admin" data-min-role="admin">admin</option>
+                  </select>
+                </label>
                 <button type="submit">add user</button>
               </form>
               <div id="users-message" class="labs-message" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="settings-panel hidden" data-panel="auth">
+            <div class="settings-section-title">Authentication</div>
+            <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
+              Sign in through a RADIUS server (Radish). When this is on, labber asks
+              Radish first and the role comes from Radish's reply: the accepting
+              profile returns the role attribute below with one of the three values.
+              An accept without a known role value is refused.
+            </div>
+            <form id="auth-form">
+              <label class="checkbox-label"><input type="checkbox" id="auth-enabled" /> sign in through RADIUS</label>
+              <label>RADIUS servers
+                <input type="text" id="auth-servers" placeholder="radish.example:1812, 10.0.0.6 (primary first, up to 3)" autocomplete="off" />
+              </label>
+              <label>Shared secret <input type="password" id="auth-secret" autocomplete="new-password" /></label>
+              <label>Timeout per try (seconds) <input type="number" id="auth-timeout" min="1" max="30" /></label>
+              <label>NAS-Identifier (how Radish sees labber) <input type="text" id="auth-nas" autocomplete="off" /></label>
+              <label>Role attribute <select id="auth-role-attribute"></select></label>
+              <label>Value for admin <input type="text" id="auth-role-admin" autocomplete="off" /></label>
+              <label>Value for operator <input type="text" id="auth-role-operator" autocomplete="off" /></label>
+              <label>Value for read-only <input type="text" id="auth-role-readonly" autocomplete="off" /></label>
+              <label>Local account fallback
+                <select id="auth-fallback">
+                  <option value="always">if Radish rejects or does not answer, try the local password</option>
+                  <option value="unreachable">only if no Radish server answers (break-glass)</option>
+                  <option value="off">never -- Radish only</option>
+                </select>
+              </label>
+              <div class="settings-actions"><button type="submit">save</button></div>
+            </form>
+            <div id="auth-message" class="labs-message" role="status" aria-live="polite"></div>
+            <div class="settings-subsection">
+              <div class="settings-section-title">Test a sign-in</div>
+              <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">
+                Uses the form above as typed (saved or not) and shows what Radish answered. Starts no session.
+              </div>
+              <form id="auth-test-form">
+                <label>Username <input type="text" id="auth-test-username" autocomplete="off" /></label>
+                <label>Password <input type="password" id="auth-test-password" autocomplete="off" /></label>
+                <button type="submit">test</button>
+              </form>
+              <pre id="auth-test-result" class="dim hidden" style="white-space:pre-wrap; font-size:var(--text-sm);"></pre>
             </div>
           </div>
 
@@ -554,6 +639,18 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               console. Entries cannot be edited or deleted here.
               <span id="activity-retention"></span>
             </div>
+            <details class="settings-subsection syslog-box" data-min-role="admin">
+              <summary>Forward to syslog / SIEM <span id="syslog-state" class="dim"></span></summary>
+              <form id="syslog-form" class="syslog-form">
+                <label class="checkbox-label"><input type="checkbox" id="syslog-enabled" /> send every activity entry</label>
+                <label>Host <input id="syslog-host" type="text" placeholder="siem.example or 10.0.0.5" autocomplete="off" /></label>
+                <label>Port <input id="syslog-port" type="number" min="1" max="65535" /></label>
+                <label>Protocol <select id="syslog-protocol"><option value="udp">UDP</option><option value="tcp">TCP</option><option value="tls">TLS</option></select></label>
+                <label>Format <select id="syslog-format"><option value="rfc5424">RFC 5424</option><option value="json">JSON per line</option></select></label>
+                <div class="settings-actions"><button type="submit">save</button><button type="button" id="syslog-test">send a test entry</button></div>
+              </form>
+              <div id="syslog-message" class="labs-message" role="status" aria-live="polite"></div>
+            </details>
             <form id="activity-filters" class="activity-filters">
               <input id="activity-q" type="search" placeholder="search…" autocomplete="off" />
               <input id="activity-user" list="activity-users" placeholder="user" autocomplete="off" />
@@ -802,6 +899,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
                 Released under the MIT License.
               </div>
             </div>
+            <div class="settings-section-title">This server</div>
+            <div class="settings-subsection" id="about-server" style="font-size:var(--text-md);"></div>
           </div>
         </div>
       </div>
@@ -988,6 +1087,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="vendor/xterm/lib/xterm.js"></script>
   <script src="vendor/xterm-addon-fit/lib/addon-fit.js"></script>
   <script src="vendor/cytoscape/cytoscape.min.js"></script>
+  <script src="js/role-gate.js"></script>
   <script src="js/lab-color.js"></script>
   <script src="js/window-drag.js"></script>
   <script src="js/window-manager.js"></script>
@@ -1022,6 +1122,12 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/settings-api.js"></script>
   <script src="js/settings-relay.js"></script>
   <script src="js/settings-users.js"></script>
+  <script src="js/settings-auth.js"></script>
+  <script src="js/settings-about.js"></script>
+  <script src="js/user-menu.js"></script>
+  <script src="js/my-tokens.js"></script>
+  <script src="js/settings-syslog.js"></script>
+  <script src="js/labs-editor-gutter.js"></script>
   <script src="js/settings-activity.js"></script>
   <script src="js/settings-activity-chart.js"></script>
   <script src="js/settings-backup.js"></script>
@@ -1060,6 +1166,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
   <script src="js/lab-actions.js"></script>
   <script src="js/lab-header.js"></script>
   <script src="js/dashboard-cards.js"></script>
+  <script src="js/dashboard-stats.js"></script>
+  <script src="js/dashboard-table.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

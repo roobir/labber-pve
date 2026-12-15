@@ -48,7 +48,7 @@
         msg.replaceChildren(errorBox(err));
       }
     };
-    return h('div', { class: 'rb-toolbar' }, newName, h('button', { class: 'rb-btn', onclick: copy }, 'copy'), msg);
+    return h('div', { class: 'rb-toolbar' }, newName, h('button', { 'data-min-role': 'operator', class: 'rb-btn', onclick: copy }, 'copy'), msg);
   }
 
   function lockedInfo(meta) {

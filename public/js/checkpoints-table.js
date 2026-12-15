@@ -44,7 +44,7 @@ window.CheckpointsTable = (function () {
       : cp.mode === 'exact' && cp.ramBytes ? `disks + RAM (${gb(cp.ramBytes)} RAM)` : 'disks';
     const rolled = cp.rollbacks ? ` · rolled back ${cp.rollbacks}× (last ${ago(cp.lastRollbackAt)})` : '';
     const meta = el('div', 'cp-meta dim', `${ago(cp.createdAt)} · ${when(cp.createdAt)} · ${cp.createdBy} · ${holds}${rolled}`);
-    const actions = el('div', 'cp-actions');
+    const actions = window.Role.mark(el('div', 'cp-actions'), 'operator');
     const canRollback = cp.status === 'complete' && !cp.missing.length && entry.deployed;
     if (cp.status === 'partial') actions.append(button('retry failed', cp.backup ? 'back up only the nodes that failed' : 'snapshot only the nodes that failed', () => opts.onRetry(entry.lab, cp.name)));
     const rb = button('roll back', canRollback ? 'put every node back to this checkpoint' : 'only a complete checkpoint of a deployed lab can be rolled back to', () => opts.onRollback(entry.lab, cp.name), 'cp-danger');
@@ -63,7 +63,7 @@ window.CheckpointsTable = (function () {
     const name = el('div', 'cp-name');
     name.append(el('b', '', snap.name), el('span', 'dim', snap.withRam ? ' with RAM' : ''));
     name.title = snap.description || 'not taken by labber';
-    const actions = el('div', 'cp-actions');
+    const actions = window.Role.mark(el('div', 'cp-actions'), 'operator');
     const del = button('delete', 'delete this snapshot from every node that has it', () => opts.onDelete(entry.lab, [snap.name]));
     del.disabled = !!entry.busy;
     actions.append(del);

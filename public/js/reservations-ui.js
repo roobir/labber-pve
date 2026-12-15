@@ -44,7 +44,7 @@ window.Reservations = (function () {
   }
 
   function button(label, title, onClick) {
-    const b = el('button', 'reservation-btn', label);
+    const b = window.Role.mark(el('button', 'reservation-btn', label), 'operator');
     b.type = 'button';
     b.title = title || '';
     b.addEventListener('click', onClick);

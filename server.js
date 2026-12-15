@@ -30,6 +30,12 @@ const { buildBridgesStoragesRoutes } = require('./routes/bridges-storages');
 const { buildTemplatesRoutes } = require('./routes/templates');
 const { buildVmsRoutes } = require('./routes/vms');
 const { buildUsersRoutes } = require('./routes/users');
+const { buildAuthSettingsRoutes } = require('./routes/auth-settings');
+const { buildAboutRoutes } = require('./routes/about');
+const { accessGuard } = require('./lib/access/policy');
+const { tokenAuth } = require('./lib/access/token-auth');
+const { buildApiV1Routes } = require('./routes/api-v1');
+const { buildSyslogSettingsRoutes } = require('./routes/syslog-settings');
 const { buildApiTokensRoutes } = require('./routes/api-tokens');
 const { buildRunbooksRoutes } = require('./routes/runbooks');
 const { buildStoreRoutes } = require('./routes/store');
@@ -87,11 +93,13 @@ app.get('/healthz', (req, res) => res.json({ ok: true }));
 // 10 MB, not Express's 100 KB default: the Store holds whole device
 // configurations as text entries (everything here is behind a login).
 app.use(express.json({ limit: '10mb' }));
+app.use(tokenAuth); // personal API tokens (Bearer lbp_...) -- before the session, see lib/access/token-auth.js
 app.use(sessionMiddleware);
 // Refuses changes sent by another site's page with this user's cookie -- see lib/same-origin.js.
 app.use(['/api', '/login', '/logout'], sameOriginGuard);
 // Records every change made through /api/* -- see lib/audit/middleware.js.
 app.use(auditMiddleware);
+app.use(accessGuard); // per-role limits on every /api route, see lib/access/policy.js
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 // The terminal and topology libraries, served from this app's own npm
 // dependencies (exact versions in package.json) instead of a CDN -- an office
@@ -130,6 +138,10 @@ app.use(buildBridgesStoragesRoutes({ requireAuth }));
 app.use(buildTemplatesRoutes({ requireAuth, labsDir: LABS_DIR }));
 app.use(buildVmsRoutes({ requireAuth }));
 app.use(buildUsersRoutes({ requireAuth }));
+app.use(buildAuthSettingsRoutes({ requireAuth }));
+app.use(buildAboutRoutes({ requireAuth }));
+app.use(buildApiV1Routes({ requireAuth }));
+app.use(buildSyslogSettingsRoutes({ requireAuth }));
 app.use(buildApiTokensRoutes({ requireAuth }));
 app.use(buildRunbooksRoutes({ requireAuth }));
 app.use(buildStoreRoutes({ requireAuth }));
