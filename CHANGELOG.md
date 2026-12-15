@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.1
+
+### Security
+- The image no longer contains npm, npx, corepack or yarn. labber never
+  ran them, but the node base image ships them, and npm's bundled `tar`
+  (7.5.22) carried 22 HIGH CVEs that image scanners such as Trivy and
+  Sysdig reported against labber 0.7.0. The app itself was not affected.
+- The console endpoint's `expect` pattern is limited to 200 characters.
+
+### Upgrading
+- Pull `:0.7.1`; nothing else changes.
+
 ## 0.7.0
 
 ### Added

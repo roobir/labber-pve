@@ -44,6 +44,14 @@ FROM node:24.24.0-alpine
 
 WORKDIR /app
 
+# The node image ships npm, npx, corepack and yarn for building; labber never runs
+# them, and their bundled packages (tar, glob, minimatch) are what image scanners
+# (Trivy, Sysdig) report. Removed here: a busybox rm is safe under emulation, unlike
+# running npm itself, which is why everything else happens in the build stage.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v*
+
 COPY --from=build /app /app
 COPY --from=build /labs /labs
 
