@@ -1,0 +1,4 @@
+# gitleaks false positives, reviewed 2026-12-16: lab/node/NIC keys in tests ("lab1/fw2/net0") look like API keys.
+5efd0444fe0fe15857dae78fcdebc6edaa65f0ec:test/mgmt-reservations.test.js:generic-api-key:31
+5efd0444fe0fe15857dae78fcdebc6edaa65f0ec:test/mgmt-reservations.test.js:generic-api-key:34
+5efd0444fe0fe15857dae78fcdebc6edaa65f0ec:test/mgmt-openwrt-config.test.js:generic-api-key:50

@@ -8,9 +8,23 @@
   (7.5.22) carried 22 HIGH CVEs that image scanners such as Trivy and
   Sysdig reported against labber 0.7.0. The app itself was not affected.
 - The console endpoint's `expect` pattern is limited to 200 characters.
+- Findings from Semgrep, Trivy (filesystem) and gitleaks on 0.7.0, fixed or
+  explained in place:
+  - every file path built from a lab, runbook, run, checkpoint or backup name
+    is resolved and refused if it leaves its folder;
+  - patterns written by people (runbook expect / failOn / match) are capped
+    at 500 characters; the access policy uses literal regexes;
+  - runbook template lookups only follow own properties;
+  - lab operation options are allow-listed and type-checked;
+  - the session cookie has its own name (`labber.sid`) and an explicit path;
+  - the GitHub workflow pins every action to a commit;
+  - the healthcheck runs in exec form;
+  - the k8s example has a namespace, resource limits and a pinned tag.
+  By-design patterns (appliance TLS without CA checks, plain HTTP behind the
+  ingress, same-origin guard instead of csurf) carry `nosemgrep` reasons.
 
 ### Upgrading
-- Pull `:0.7.1`; nothing else changes.
+- Pull `:0.7.1`. Everyone signs in again once (the session cookie was renamed).
 
 ## 0.7.0
 

@@ -7,6 +7,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: labber-pve
+  namespace: labber-pve
   labels:
     app: labber-pve
 spec:
@@ -27,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: labber-pve
-          image: ghcr.io/roobir/labber-pve:latest # pin to a real :<commit-sha> or version tag in production
+          image: ghcr.io/roobir/labber-pve:0.7.1 # pinned version; bump on upgrade
           ports:
             - containerPort: 8080
             - containerPort: 8081 # lib/gui-proxy.js -- embedded node-GUI reverse proxy, off (404s) until Settings' GUI domain is set
@@ -40,6 +41,7 @@ spec:
             periodSeconds: 30
           resources:
             requests: { cpu: 50m, memory: 128Mi } # ~80 MB idle, ~230 MB under heavy load on Node 24
+            limits: { cpu: "1", memory: 768Mi }   # headroom for template uploads (streamed, ~110 MB RSS)
           envFrom:
             - secretRef:
                 name: labber-pve-secrets
@@ -62,6 +64,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: labber-pve
+  namespace: labber-pve
 spec:
   selector:
     app: labber-pve
