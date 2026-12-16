@@ -85,7 +85,7 @@ POST /api/labs/:name/nodes/:node/console
 - Each command is typed, then labber waits for `expect` (case-insensitive
   regex, usually the prompt) or, without it, for `settleSeconds` of silence.
   `matched` is false when `expect` did not appear in `timeoutSeconds`.
-- Limits: 50 commands, 2000 characters each, 300 s timeout.
+- Limits: 50 commands, 2000 characters each, `expect` up to 200 characters, 300 s timeout.
 - `409` with `holder` when a person has that console open or a runbook is
   driving it: labber never types over them.
 - Commands are not logged (they may hold passwords); the activity log records

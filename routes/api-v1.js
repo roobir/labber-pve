@@ -24,6 +24,16 @@ function labFile(name) {
   return file;
 }
 
+// The options each action takes (lib/checkpoints/actions.js); anything else in
+// the request body is dropped rather than handed to the operation.
+function operationOptions(raw) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  const text = (value) => (typeof value === 'string' ? value.slice(0, 120) : undefined);
+  const options = { name: text(input.name), mode: text(input.mode), storage: text(input.storage), vzMode: text(input.vzMode) };
+  if (Array.isArray(input.names)) options.names = input.names.filter((n) => typeof n === 'string').slice(0, 100).map((n) => n.slice(0, 120));
+  return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
+}
+
 function operationView(op, since) {
   if (!op) return { running: false, action: null };
   const from = Math.max(0, Math.min(Number(since) || 0, op.lines.length));
@@ -51,9 +61,11 @@ function buildApiV1Routes({ requireAuth }) {
   router.get('/api/labs/:name/operations', requireAuth, handle((req) => operationView(labBridge.latestOperation(labFile(req.params.name)), req.query.since)));
   router.post('/api/labs/:name/operations', requireAuth, handle((req, res) => {
     const lab = labFile(req.params.name);
-    const { action, options } = req.body || {};
+    const { action } = req.body || {};
+    const options = operationOptions((req.body || {}).options);
     if (!labBridge.ACTIONS.includes(action)) throw new Error(`action must be one of ${labBridge.ACTIONS.join(', ')}`);
     const busy = labBridge.runningOperation(lab);
+    // nosemgrep: javascript.express.security.express-data-exfiltration.express-data-exfiltration -- options are allow-listed and type-checked by operationOptions()
     if (busy) throw Object.assign(new Error(`"${lab}" already has a ${busy.action} running (started by ${busy.user})`), { status: 409 });
     const op = labBridge.startOperation(lab, action, req.session.username, clientIp(req), options);
     res.status(202);

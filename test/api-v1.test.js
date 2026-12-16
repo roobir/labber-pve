@@ -93,6 +93,7 @@ test('a token acts as its user with their role, and never opens a cookie session
 test('console input limits', () => {
   assert.throws(() => consoleExec.validate({ commands: Array(51).fill('x') }), /at most 50/);
   assert.throws(() => consoleExec.validate({ expect: '(' }), /not a valid regex/);
+  assert.throws(() => consoleExec.validate({ expect: 'a'.repeat(201) }), /at most 200/);
   const ok = consoleExec.validate({ commands: ['show version'], expect: '#\\s*$', timeoutSeconds: 9999 });
   assert.deepStrictEqual([ok.commands.length, ok.timeoutMs, ok.wake], [1, consoleExec.LIMITS.timeoutSeconds * 1000, true]);
 });

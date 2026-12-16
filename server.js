@@ -2,6 +2,7 @@ const express = require('express');
 const compression = require('compression');
 const http = require('http');
 const path = require('path');
+const { insideDir } = require('./lib/safe-path');
 const multer = require('multer');
 const { WebSocketServer } = require('ws');
 
@@ -60,6 +61,7 @@ const getStats = () => statsBuilder.buildStats({ labManager, hostStats });
 const PORT = process.env.PORT || 8080;
 const LABS_DIR = process.env.LABS_DIR || '/labs';
 
+// nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage -- state-changing requests are protected by sameOriginGuard (Origin / Sec-Fetch-Site) and SameSite=Lax; API-token requests carry no cookie
 const app = express();
 
 // Off by default, because trusting X-Forwarded-* from a client that isn't
@@ -104,7 +106,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 // The terminal and topology libraries, served from this app's own npm
 // dependencies (exact versions in package.json) instead of a CDN -- an office
 // network without internet access still gets working consoles and graphs.
-const vendorDir = (pkg) => path.join(__dirname, 'node_modules', pkg);
+const vendorDir = (pkg) => insideDir(__dirname, 'node_modules', pkg);
 app.use('/vendor/xterm', express.static(vendorDir('@xterm/xterm'), { index: false, maxAge: '7d' }));
 app.use('/vendor/xterm-addon-fit', express.static(vendorDir('@xterm/addon-fit'), { index: false, maxAge: '7d' }));
 app.use('/vendor/cytoscape', express.static(vendorDir('cytoscape/dist'), { index: false, maxAge: '7d' }));
@@ -178,6 +180,7 @@ app.use((err, req, res, next) => {
 });
 
 // --- Websockets: console bridge + lab deploy/destroy streaming -----------------
+// nosemgrep: problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server -- plain HTTP inside the container; TLS is terminated by the ingress / reverse proxy in front
 const server = http.createServer(app);
 const WS_PATHS = ['/ws/console', '/ws/lab', '/ws/runbook'];
 const wss = new WebSocketServer({ noServer: true });

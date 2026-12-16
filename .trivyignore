@@ -1,0 +1,8 @@
+# Accepted Trivy findings; every entry has a reason and an expiry date.
+# k8s/deployment.yaml (example manifest), reviewed 2026-12-16:
+# KSV-0020/0021: no runAsUser/runAsGroup on purpose -- OpenShift assigns its own
+# non-root UID; elsewhere the image's USER applies.
+KSV-0020 exp:2027-12-31
+KSV-0021 exp:2027-12-31
+# KSV-0125: ghcr.io is not on Trivy's built-in list of trusted registries.
+KSV-0125 exp:2027-12-31

@@ -1,0 +1,5 @@
+# Not shipped in the image (Dockerfile copies lib, routes, public, runbooks, server.js):
+# the demo harness (fake Proxmox, recorder) and the tests and their fixtures.
+demo/
+test/
+node_modules/

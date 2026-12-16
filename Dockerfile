@@ -24,7 +24,7 @@ RUN rm -rf node_modules/ssh2/test node_modules/ssh2/examples node_modules/ssh2/.
       echo "private key file(s) above found in node_modules" >&2; exit 1; \
     fi
 
-COPY server.js ./
+COPY server.js healthcheck.js ./
 COPY lib ./lib
 COPY routes ./routes
 COPY public ./public
@@ -44,6 +44,14 @@ FROM node:24.24.0-alpine
 
 WORKDIR /app
 
+# The node image ships npm, npx, corepack and yarn for building; labber never runs
+# them, and their bundled packages (tar, glob, minimatch) are what image scanners
+# (Trivy, Sysdig) report. Removed here: a busybox rm is safe under emulation, unlike
+# running npm itself, which is why everything else happens in the build stage.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v*
+
 COPY --from=build /app /app
 COPY --from=build /labs /labs
 
@@ -61,7 +69,8 @@ ENV NODE_OPTIONS=--disable-warning=DEP0060
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- "http://127.0.0.1:${PORT:-8080}/healthz" >/dev/null || exit 1
+# healthcheck.js asks /healthz on 127.0.0.1:$PORT (default 8080); exec form, no shell needed.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD ["node", "healthcheck.js"]
 
 # Respected as-is under Docker/Podman/k3s; OpenShift substitutes its own
 # random UID at deploy time regardless of this line -- the chgrp/chmod above

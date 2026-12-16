@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const { insideDir } = require('../lib/safe-path');
 const multer = require('multer');
 const vendors = require('../lib/vendor-profiles');
 const templateBuilder = require('../lib/template-builder');
@@ -14,7 +15,7 @@ const { preflight, parseHwOverride, sweepStaleUploads } = require('../lib/templa
 // unmodified in the k8s/OpenShift deployment (single PVC, no second mount
 // needed).
 function buildTemplatesRoutes({ requireAuth, labsDir }) {
-  const uploadDir = path.join(labsDir, '.tmp', 'uploads');
+  const uploadDir = insideDir(labsDir, '.tmp', 'uploads');
   fs.mkdirSync(uploadDir, { recursive: true });
   sweepStaleUploads(uploadDir);
   const upload = multer({
