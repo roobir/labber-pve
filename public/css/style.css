@@ -58,7 +58,7 @@ a:hover { text-decoration: underline; }
 
 .login-box {
   border: 1px solid var(--border);
-  padding: 2.5rem 2.5rem 2rem;
+  padding: 2.5rem;
   width: 320px;
 }
 
@@ -104,6 +104,7 @@ a:hover { text-decoration: underline; }
   margin-top: 0.8rem;
   min-height: 1em;
 }
+.login-error:empty { margin-top: 0; min-height: 0; } /* no reserved gap under connect: the box stays balanced */
 
 /* ---- dashboard ---- */
 
@@ -126,15 +127,18 @@ a:hover { text-decoration: underline; }
 }
 .app-tab:hover { color: var(--fg); border-bottom-color: var(--accent); }
 .header-actions { display: flex; gap: 0.6rem; align-items: center; }
+/* Every header control is 2rem tall, so the gear, the user chip and the
+   presence circles line up on one baseline. */
 .icon-btn {
-  width: 2rem; height: 2rem; display: grid; place-items: center;
+  width: 2rem; height: 2rem; display: grid; place-items: center; padding: 0;
   background: none; border: 1px solid var(--control); color: var(--dim); cursor: pointer; font-size: var(--text-lg);
 }
 .icon-btn:hover { color: var(--fg); border-color: var(--fg); }
+.icon-btn svg { width: 1rem; height: 1rem; }
 .user-menu { position: relative; }
 .user-chip {
   background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-sm);
-  padding: 0.35rem 0.6rem; cursor: pointer; white-space: nowrap;
+  height: 2rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.7rem; cursor: pointer; white-space: nowrap;
 }
 .user-chip:hover { border-color: var(--fg); }
 .whoami-role { color: var(--accent); }
@@ -152,7 +156,7 @@ a:hover { text-decoration: underline; }
 .user-menu-list .user-menu-logout { color: var(--danger); }
 .presence { display: flex; padding-left: 0.35rem; }
 .presence .presence-user {
-  width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; margin-left: -0.35rem;
+  width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; margin-left: -0.35rem;
   font-size: var(--text-xs); border: 1px solid #4f7cff; background: #0d1020; color: var(--fg); padding: 0;
 }
 .presence .presence-user.me { border-color: var(--accent); background: #0d1a0d; }
@@ -193,6 +197,7 @@ a:hover { text-decoration: underline; }
   overflow-y: auto;
 }
 .settings-nav-item {
+  text-transform: lowercase; /* like every other label in labber */
   padding: 0.65rem 0.9rem;
   font-size: var(--text-md);
   cursor: pointer;

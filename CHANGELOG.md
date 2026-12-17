@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.7.2
+
+### Security
+- A pattern written by a person (console API `expect`, runbook expect /
+  failOn, HTTP match) now gets 250 ms to match. A catastrophic pattern such
+  as `(a+)+$` could otherwise backtrack for hours and freeze labber for every
+  user; it is now stopped and reported (400 on the console API, a failed
+  step in a runbook), and the console lock is released.
+- API tokens of RADIUS users last at most 7 days (was 30): labber cannot
+  re-check their role without their password. Tokens made under the old
+  limit end 7 days after they were made.
+
+### Changed
+- Stopping a node asks first, in the table view and in the card menu. The
+  table's stop button is set apart and outlined red.
+- The user menu names the protocol, not a product: "signed in · RADIUS", and
+  "local account (RADIUS fallback)" for a break-glass login.
+- Header controls share one height and the settings gear is an icon; the
+  table hides the repeated lab column when grouped by lab; cards keep their
+  meta on one line; the view toggle has no double border; the settings
+  menu is lowercase; the login box is balanced.
+
+### Fixed
+- Chrome no longer autofills a saved username into "filter nodes".
+
 ## 0.7.1
 
 ### Security

@@ -75,7 +75,7 @@
 /* ---- node cards ---- */
 .lab-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1rem;
   padding: 1rem 0 0.5rem;
 }
@@ -89,7 +89,7 @@
 .card-name { font-size: var(--text-xl); font-weight: 700; overflow-wrap: anywhere; }
 .card-status { margin-left: auto; font-size: var(--text-xs); color: var(--dim); }
 .card-status.running { color: var(--accent); }
-.card-meta { color: var(--dim); font-size: var(--text-sm); margin: 0.35rem 0 0.9rem; }
+.card-meta { color: var(--dim); font-size: var(--text-sm); margin: 0.35rem 0 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-state { color: var(--dim); font-size: var(--text-sm); align-self: center; min-width: 3.5rem; }
 
 .card-actions { display: flex; gap: 0.5rem; align-items: center; }
@@ -134,9 +134,10 @@
 .dash-toolbar.cards-mode .dash-group-label, .dash-toolbar.cards-mode #dash-group { display: none; }
 .seg { display: inline-flex; }
 .seg button { background: none; border: 1px solid var(--control); color: var(--dim); font: inherit; font-size: var(--text-sm); padding: 0.25rem 0.65rem; cursor: pointer; }
-.seg button + button { border-left: none; }
-.seg button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.seg button[aria-pressed="true"] + button { border-left: 1px solid var(--control); }
+/* Neighbours overlap by one pixel and the pressed one is drawn on top, so its
+   green outline is whole and there is never a double border at the seam. */
+.seg button + button { margin-left: -1px; }
+.seg button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); position: relative; z-index: 1; }
 #dash-filter { background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-sm); padding: 0.3rem 0.6rem; width: 14rem; }
 .tbl-wrap { padding: 1rem 2rem; overflow-x: auto; }
 .node-table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
@@ -153,6 +154,8 @@
 .tbl-group .lab-head { position: static; margin: 0; }
 .tbl-acts { text-align: right; }
 .tbl-acts button + button { margin-left: 0.35rem; }
-.tbl-acts button { background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-xs); padding: 0.15rem 0.5rem; cursor: pointer; }
+.tbl-acts button { background: none; border: 1px solid var(--control); color: var(--fg); font: inherit; font-size: var(--text-sm); padding: 0.2rem 0.6rem; cursor: pointer; }
 .tbl-acts button:hover { border-color: var(--accent); color: var(--accent); }
+.tbl-acts button.tbl-stop { margin-left: 1rem; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+.tbl-acts button.tbl-stop:hover { border-color: var(--danger); color: var(--danger); }
 .tbl-acts button.card-primary { border-color: var(--accent); color: var(--accent); }

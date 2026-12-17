@@ -53,6 +53,9 @@
   // One section for every lab file that is not deployed: name, reservation
   // and an editor shortcut per row, so they stay visible without competing
   // with the live labs above.
+  // Same look as the deployed labs' navigation buttons (lab-actions.js).
+  const quietButton = (b) => { b.classList.add('quiet'); return b; };
+
   function notDeployedSection(entries) {
     const section = el('section', 'lab-idle');
     section.append(el('h2', 'lab-idle-title', `not deployed · ${entries.length}`));
@@ -64,7 +67,7 @@
         el('span', 'lab-idle-name', labName(labFile)),
         el('span', 'lab-idle-spacer'),
         reservation(labFile, labStatus),
-        window.LabActions.button('editor', 'open this lab in the labs window', () => window.LabActions.openInEditor(labFile))
+        quietButton(window.LabActions.button('editor', 'open this lab in the labs window', () => window.LabActions.openInEditor(labFile)))
       );
       section.append(row);
     }

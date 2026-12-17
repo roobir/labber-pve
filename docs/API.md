@@ -17,8 +17,9 @@ curl -H "Authorization: Bearer lbp_<id>_<secret>" https://labber.example/api/sta
   route checks the role exactly as for a signed-in browser
   (`lib/access/policy.js`); a missing role answers `403` naming the role needed.
 - Lifetime: up to **90 days** for local accounts (role read live on every call,
-  so a role change or removal applies at once), up to **30 days** for RADIUS
-  (Radish) users (the role Radish gave when the token was made). Turning RADIUS
+  so a role change or removal applies at once), up to **7 days** for RADIUS
+  users (the role the RADIUS server gave when the token was made, which labber
+  cannot re-check without the password, so the window is kept short). Turning RADIUS
   off stops RADIUS users' tokens. Removing a user revokes their tokens.
 - A token cannot create tokens, and never gets a cookie session.
 - Everything a token changes is in the activity log under its owner's name.

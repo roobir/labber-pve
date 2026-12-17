@@ -45,7 +45,7 @@
         <span class="card-name">${escapeHtml(nodeName)}</span>
         <span class="card-status ${running ? 'running' : ''}">${state}</span>
       </div>
-      <div class="card-meta">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}${node.managed ? ' &middot; managed' : ''}</div>
+      <div class="card-meta" title="${escapeHtml(node.kind)} · vmid ${Number(node.vmid)}${node.managed ? ' · managed' : ''}">${escapeHtml(node.kind)} &middot; vmid ${Number(node.vmid)}${node.managed ? ' &middot; managed' : ''}</div>
       <div class="card-actions"></div>
       <div class="card-ip"></div>
       <div class="card-identity hidden"></div>

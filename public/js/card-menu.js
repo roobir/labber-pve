@@ -45,7 +45,11 @@
   // deploy/destroy (which acts on the whole lab's wiring/state). Calls
   // refresh() right after rather than waiting for the next 5s poll, so the
   // button's own card reflects the change immediately.
+  // Both the table's stop button and the card menu's shutdown come through
+  // here, so this one question guards a mis-click in either view. Start needs no
+  // question: it changes nothing a person was relying on.
   async function powerNode(labFile, nodeName, action, btn) {
+    if (action === 'stop' && !window.confirm(`Shut down ${nodeName} (${window.LabColor.labName(labFile)})?\n\nA graceful shutdown: start brings it back with the same wiring.`)) return;
     btn.disabled = true;
     const prevText = btn.textContent;
     btn.textContent = action === 'start' ? 'starting...' : 'shutting down...';
