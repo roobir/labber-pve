@@ -14,7 +14,7 @@ function buildUsersRoutes({ requireAuth }) {
 
   router.get('/api/me', requireAuth, (req, res) => {
     const role = roleOf(req);
-    res.json({ username: req.session.username, role, source: req.session.authSource || 'local', canAssign: assignableBy(role) });
+    res.json({ username: req.session.username, role, source: req.session.authSource || 'local', fallback: Boolean(req.session.radiusFallback), canAssign: assignableBy(role) });
   });
 
   router.get('/api/users', requireAuth, (req, res) => {

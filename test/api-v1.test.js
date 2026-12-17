@@ -26,11 +26,11 @@ const { accessGuard } = require('../lib/access/policy');
 const { buildUsersRoutes } = require('../routes/users');
 const { buildApiV1Routes } = require('../routes/api-v1');
 
-test('lifetimes: 90 days local, 30 days RADIUS; expired and revoked tokens fail', (t) => {
+test('lifetimes: 90 days local, 7 days RADIUS; expired and revoked tokens fail', (t) => {
   assert.throws(() => tokens.create({ username: 'ada', source: 'local' }, { label: 'x', days: 91 }), /1-90/);
-  assert.throws(() => tokens.create({ username: 'bob', source: 'radius', role: 'operator' }, { label: 'x', days: 31 }), /1-30/);
+  assert.throws(() => tokens.create({ username: 'bob', source: 'radius', role: 'operator' }, { label: 'x', days: 8 }), /1-7/);
   const radius = tokens.create({ username: 'bob', source: 'radius', role: 'operator' }, { label: 'laptop' });
-  assert.ok(Date.parse(radius.expiresAt) - Date.now() > 29 * 86400000 && Date.parse(radius.expiresAt) - Date.now() <= 30 * 86400000);
+  assert.ok(Date.parse(radius.expiresAt) - Date.now() > 6 * 86400000 && Date.parse(radius.expiresAt) - Date.now() <= 7 * 86400000);
   assert.strictEqual(tokens.verify(radius.token).role, 'operator');
   assert.strictEqual(tokens.verify(`${radius.token}x`), null);
   tokens.revoke(radius.id);
@@ -66,6 +66,18 @@ async function startApp(t) {
   const signIn = async (username) => (await call('POST', '/login', { body: { username, password: 'password1' } })).cookie.split(';')[0];
   return { call, signIn };
 }
+
+test('RADIUS tokens made under the old 30-day limit stop after 7 days', (t) => {
+  tokens.MAX_DAYS.radius = 30; // as 0.7.1 allowed
+  const legacy = tokens.create({ username: 'bob', source: 'radius', role: 'operator' }, { label: 'legacy', days: 30 });
+  tokens.MAX_DAYS.radius = 7;
+  assert.ok(tokens.verify(legacy.token), 'still valid inside 7 days');
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 8 * 86400000 });
+  assert.strictEqual(tokens.verify(legacy.token), null);
+  assert.strictEqual(tokens.listFor('bob').find((x) => x.id === legacy.id).expired, true);
+  t.mock.timers.reset();
+  tokens.revoke(legacy.id);
+});
 
 test('a token acts as its user with their role, and never opens a cookie session', async (t) => {
   const { call, signIn } = await startApp(t);

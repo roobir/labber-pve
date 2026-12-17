@@ -32,7 +32,7 @@
     </nav>
     <div class="header-actions">
       <div class="presence" id="presence" title="who is using labber-pve"></div>
-      <button class="icon-btn" id="settings-btn" title="settings" aria-label="settings">⚙</button>
+      <button class="icon-btn" id="settings-btn" title="settings" aria-label="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <div class="user-menu">
         <button class="user-chip" id="user-chip" aria-haspopup="menu" aria-expanded="false"><span id="whoami"></span> ▾</button>
         <div class="user-menu-list hidden" id="user-menu-list" role="menu">
@@ -64,7 +64,7 @@
     <span class="dim dash-group-label">group</span>
     <div class="seg" id="dash-group"><button type="button" data-g="lab">by lab</button><button type="button" data-g="none">flat</button></div>
     <span class="stats-bar-spacer"></span>
-    <input type="search" id="dash-filter" placeholder="filter nodes…" aria-label="filter nodes by lab, name, type or address" />
+    <input type="search" id="dash-filter" name="node-filter" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="filter nodes…" aria-label="filter nodes by lab, name, type or address" />
   </div>
   <main id="grid" class="dashboard"></main>
 
@@ -562,7 +562,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               view labs and open consoles; operators build and run labs and can
               add operator or read-only users; admins also change settings and
               templates, change roles and remove users. One admin must always remain.
-              People signed in through RADIUS get their role from Radish and are not listed here.
+              People signed in through RADIUS get their role from the RADIUS server and are not listed here.
             </div>
             <div id="users-list" class="settings-subsection"></div>
 
@@ -587,8 +587,8 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
           <div class="settings-panel hidden" data-panel="auth">
             <div class="settings-section-title">Authentication</div>
             <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.6rem;">
-              Sign in through a RADIUS server (Radish). When this is on, labber asks
-              Radish first and the role comes from Radish's reply: the accepting
+              Sign in through a RADIUS server (for example Radish). When this is on, labber
+              asks the RADIUS server first and the role comes from its reply: the accepting
               profile returns the role attribute below with one of the three values.
               An accept without a known role value is refused.
             </div>
@@ -599,16 +599,16 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
               </label>
               <label>Shared secret <input type="password" id="auth-secret" autocomplete="new-password" /></label>
               <label>Timeout per try (seconds) <input type="number" id="auth-timeout" min="1" max="30" /></label>
-              <label>NAS-Identifier (how Radish sees labber) <input type="text" id="auth-nas" autocomplete="off" /></label>
+              <label>NAS-Identifier (how the RADIUS server sees labber) <input type="text" id="auth-nas" autocomplete="off" /></label>
               <label>Role attribute <select id="auth-role-attribute"></select></label>
               <label>Value for admin <input type="text" id="auth-role-admin" autocomplete="off" /></label>
               <label>Value for operator <input type="text" id="auth-role-operator" autocomplete="off" /></label>
               <label>Value for read-only <input type="text" id="auth-role-readonly" autocomplete="off" /></label>
               <label>Local account fallback
                 <select id="auth-fallback">
-                  <option value="always">if Radish rejects or does not answer, try the local password</option>
-                  <option value="unreachable">only if no Radish server answers (break-glass)</option>
-                  <option value="off">never -- Radish only</option>
+                  <option value="always">if RADIUS rejects or does not answer, try the local password</option>
+                  <option value="unreachable">only if no RADIUS server answers (break-glass)</option>
+                  <option value="off">never -- RADIUS only</option>
                 </select>
               </label>
               <div class="settings-actions"><button type="submit">save</button></div>
@@ -617,7 +617,7 @@ curl -H "X-Labber-Relay-Token: lbr_...token..." \
             <div class="settings-subsection">
               <div class="settings-section-title">Test a sign-in</div>
               <div class="dim" style="font-size:var(--text-sm); margin-bottom:0.4rem;">
-                Uses the form above as typed (saved or not) and shows what Radish answered. Starts no session.
+                Uses the form above as typed (saved or not) and shows what the RADIUS server answered. Starts no session.
               </div>
               <form id="auth-test-form">
                 <label>Username <input type="text" id="auth-test-username" autocomplete="off" /></label>

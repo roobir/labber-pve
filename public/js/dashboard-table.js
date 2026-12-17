@@ -22,7 +22,15 @@
   const changed = () => { remember(); syncToolbar(); window.Dashboard.render(); };
   document.getElementById('dash-view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.mode = b.dataset.v; changed(); } });
   document.getElementById('dash-group').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.group = b.dataset.g; changed(); } });
-  document.getElementById('dash-filter').addEventListener('input', (e) => { state.filter = e.target.value.trim().toLowerCase(); window.Dashboard.render(); });
+  // Chrome's password manager takes the dashboard's only text box for a
+  // username and fills the saved login into it, which hid every node. Typing,
+  // pasting and deleting carry an inputType; autofill does not, so a value that
+  // arrives without one is thrown away (clearing with the search box's x is fine).
+  document.getElementById('dash-filter').addEventListener('input', (e) => {
+    if (!e.inputType && e.target.value) e.target.value = '';
+    state.filter = e.target.value.trim().toLowerCase();
+    window.Dashboard.render();
+  });
   syncToolbar();
 
   // Keeps only the nodes that match the filter, and only labs with a match.
@@ -34,6 +42,8 @@
       return [labFile, { ...lab, nodes }];
     }).filter(([, lab]) => Object.keys(lab.nodes).length);
   }
+
+  const shownColumns = () => (state.group === 'lab' ? COLUMNS.filter(([key]) => key !== 'lab') : COLUMNS);
 
   function actionsCell(labFile, name, node) {
     const cell = el('td', 'tbl-acts');
@@ -49,6 +59,8 @@
     if (running) add('console', () => window.openConsole(labFile, name), null, true);
     if (running && node.mgmtIp) add('web ui', () => window.open(`https://${window.CardUtil.formatHostPort(node.mgmtIp, Number(node.mgmtPort) || 443)}/`, '_blank'));
     const power = add(running ? 'stop' : 'start', () => window.CardMenu.powerNode(labFile, name, running ? 'stop' : 'start', power), 'operator');
+    if (running) power.classList.add('tbl-stop'); // set apart and red: it shuts the VM down
+
     return cell;
   }
 
@@ -57,7 +69,9 @@
     tr.style.setProperty('--lab', labColor(row.labFile));
     const status = el('td');
     status.append(el('span', `dot ${row.node.status === 'running' ? 'running' : ''}`), ` ${row.status}`);
-    tr.append(el('td', 'tbl-lab', row.lab), Object.assign(el('td'), { innerHTML: `<b>${window.CardUtil.escapeHtml(row.name)}</b>` }),
+    // Grouped by lab, the group row already names the lab: no lab cell per node.
+    if (state.group !== 'lab') tr.append(el('td', 'tbl-lab', row.lab));
+    tr.append(Object.assign(el('td'), { innerHTML: `<b>${window.CardUtil.escapeHtml(row.name)}</b>` }),
       el('td', 'dim', row.kind), status, el('td', row.ip ? '' : 'dim', row.ip || '--'), el('td', 'dim', String(row.vmid)), actionsCell(row.labFile, row.name, row.node));
     return tr;
   }
@@ -65,7 +79,7 @@
   function groupRow(labFile, lab) {
     const nodes = Object.values(lab.nodes);
     const td = el('td');
-    td.colSpan = COLUMNS.length + 1;
+    td.colSpan = shownColumns().length + 1;
     td.append(window.LabHeader.header(labFile, { ...lab, nodes: lab.nodes }));
     const tr = el('tr', 'tbl-group');
     tr.style.setProperty('--lab', labColor(labFile));
@@ -82,7 +96,7 @@
     const compare = (a, b) => (a[state.sort] > b[state.sort] ? 1 : a[state.sort] < b[state.sort] ? -1 : 0) * state.dir || (a.name > b.name ? 1 : -1);
     rows.sort(compare);
     const head = el('tr');
-    for (const [key, label] of COLUMNS) {
+    for (const [key, label] of shownColumns()) {
       const th = el('th', 'tbl-sort', label);
       if (state.sort === key) th.append(el('span', 'tbl-arrow', state.dir > 0 ? ' ▲' : ' ▼'));
       th.addEventListener('click', () => { if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = 1; } changed(); });

@@ -18,6 +18,6 @@
   document.getElementById('user-menu-settings').addEventListener('click', () => document.getElementById('settings-btn').click());
 
   window.Role.ready.then((me) => {
-    document.getElementById('user-menu-source').textContent = me.source === 'radius' ? 'signed in through Radish' : 'signed in · local account';
+    document.getElementById('user-menu-source').textContent = window.Role.signInLabel(me);
   });
 })();

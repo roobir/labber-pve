@@ -99,8 +99,8 @@
 
 
 /* The ⋯ menu: compact toggle, menu opens to the left edge of the card, group titles. */
-.card-dropdown-toggle { border-color: transparent !important; color: var(--dim) !important; letter-spacing: 0.1em; }
-.card-dropdown-toggle:hover { border-color: var(--control) !important; color: var(--fg) !important; }
+.card-dropdown-toggle { color: var(--dim) !important; letter-spacing: 0.1em; padding-left: 0.6rem !important; padding-right: 0.6rem !important; }
+.card-dropdown-toggle:hover { border-color: var(--fg) !important; color: var(--fg) !important; }
 .card-dropdown-menu { right: 0; left: auto; min-width: 10rem; }
 .card-dropdown-heading { padding: 0.35rem 0.6rem 0.15rem; font-size: var(--text-xs); color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
 

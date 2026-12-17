@@ -12,6 +12,12 @@
   const atLeast = (minimum) => ORDER.indexOf(me.role) >= ORDER.indexOf(minimum) && me.role !== '';
   // For buttons built in JS: role.mark(button, 'operator').
   const mark = (element, minimum) => { element.dataset.minRole = minimum; return element; };
+  // How this session signed in, named by protocol rather than product: labber
+  // works with any RADIUS server, not only Radish.
+  const signInLabel = (who) => {
+    if (who.source === 'radius') return 'signed in · RADIUS';
+    return who.fallback ? 'signed in · local account (RADIUS fallback)' : 'signed in · local account';
+  };
 
   const ready = fetch('/api/me')
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`status ${res.status}`))))
@@ -21,7 +27,7 @@
       const label = document.getElementById('whoami');
       if (label) {
         label.replaceChildren(`${me.username} `, Object.assign(document.createElement('span'), { className: 'whoami-role', textContent: LABELS[me.role] || me.role }));
-        label.title = me.source === 'radius' ? 'signed in through RADIUS (Radish)' : 'signed in with a local labber account';
+        label.title = signInLabel(me);
       }
       return me;
     })
@@ -38,5 +44,5 @@
     }, 0));
   }
 
-  window.Role = { me, ready, atLeast, mark, LABELS };
+  window.Role = { me, ready, atLeast, mark, signInLabel, LABELS };
 })();
