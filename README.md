@@ -129,57 +129,69 @@ a vzdump archive to any backup storage, a NAS included. See
 
 ## Quick start
 
-Only two secrets are required to boot the app — everything else
-(Proxmox connection, template VMIDs, disk storage) is configured
-**after** first boot, from the in-app Settings page, and takes effect
-immediately with no restart.
+From nothing to a running lab in about ten minutes.
+
+**You need**
+- A Proxmox VE 8 or 9 host.
+- A machine with Docker or Podman that reaches Proxmox's API on port 8006. This can be a VM or an
+  LXC on the same Proxmox.
+- The appliance images you are licensed for (qcow2, raw, vmdk or an install ISO). labber ships
+  none.
+
+**1. Make the two secrets** (your sign-in password, kept only as a hash, and a session key). The
+password is typed at a prompt, so it never lands in your shell history:
 
 ```bash
-# 1. Generate the two required secrets (no local Node.js needed)
-podman run --rm ghcr.io/roobir/labber-pve:0.7.2 \
-  node -e "console.log(require('bcryptjs').hashSync('yourpassword', 10))"   # DASHBOARD_PASSWORD_HASH
-openssl rand -hex 32                                                         # SESSION_SECRET
-
-# 2. Run it (Docker or Podman)
-docker build -t labber-pve .
-docker run -e DASHBOARD_PASSWORD_HASH=... -e SESSION_SECRET=... \
-  -p 8080:8080 -v ./labs:/labs labber-pve
+read -rsp 'labber password: ' PW; echo
+HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.2 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
+printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand -hex 32)" > labber.env && chmod 600 labber.env
 ```
 
-Or run the published image (built by this repo's GitHub Actions workflow
-for amd64 and arm64) instead of building it yourself:
+**2. Run it** (`podman` works with the same commands):
 
 ```bash
-podman run -d --name labber-pve \
-  -e DASHBOARD_PASSWORD_HASH=... -e SESSION_SECRET=... \
-  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs \
-  ghcr.io/roobir/labber-pve:latest
+docker run -d --name labber-pve --restart unless-stopped --env-file labber.env \
+  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs ghcr.io/roobir/labber-pve:0.7.2
 ```
 
-Everything the app creates (settings, users, the Store, runbooks, lab
-state) lives under `/labs`, so keep that volume across upgrades. To
-update, pull the new image and recreate the container. Pin a version tag
-(`:0.7.2`) rather than `:latest` for anything you depend on.
-
-k3s/OpenShift: `kubectl apply -f k8s/pvc.yaml`, fill in
-`k8s/secret-example.yaml` with real values and apply it as a Secret
-(don't commit the filled-in version), then
-`kubectl apply -f k8s/deployment.yaml`.
+Use `--env-file`, not `-e`: the hash contains `$` signs that a shell would expand.
 
 <img src="docs/media/login.gif" alt="Signing in to labber" width="640">
 
-Then log in, open **Settings -> Connection** and run the **setup wizard**.
-It signs in to Proxmox once as root or an admin. That login is kept in memory
-for at most 15 minutes and never saved. The wizard checks the environment, asks
-what it needs to know, shows a dry-run plan, and then creates labber's own
-least-privilege user, roles, API token, console password and disk storage, and
-fills in the settings. See [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md). You can
-also fill the fields in by hand (`.env.example` has the `pveum` commands). After
-either, add golden template VMIDs for the device kinds you'll use. On a labber
-that is already set up (by the wizard or by hand), the wizard's **verify current
-setup** button checks that labber works with it -- token, effective permissions,
-storage, golden templates, console sign-in -- and reports what is missing,
-without changing anything.
+**3. Sign in** at `http://<host>:8080` as **admin** with your password.
+
+**4. Connect Proxmox.** Go to **Settings -> Connection** and run the **setup wizard**.
+- It signs in to Proxmox once as root or an admin. That login is kept in memory for at most 15
+  minutes and never saved.
+- It checks the environment, shows a dry-run plan, then creates labber's own least-privilege user,
+  roles, API token, console password and disk storage, and fills in the settings.
+- Details: [docs/SETUP-WIZARD.md](docs/SETUP-WIZARD.md). To do it by hand instead, `.env.example`
+  has the `pveum` commands.
+
+**5. Add a golden template** per device kind. Click **templates** in the header, pick the kind
+(for example Palo Alto or Linux) and upload its image. labber turns it into a Proxmox template
+through the API ([details](docs/ADVANCED.md#disk-storage--building-templates-from-a-qcow2)).
+
+**6. Build your first lab.**
+1. Click **+ new lab** and add nodes and links in the wizard.
+2. Save, then click **deploy**. Every step streams as labber clones, wires and boots the nodes.
+3. Open a node's console from the lab view.
+
+**Upgrade**: `docker rm -f labber-pve`, then run step 2 again with the new tag. Everything labber
+creates (settings, users, the Store, runbooks, lab state) lives in the `labber-labs` volume, which
+stays. Pin a version tag rather than `:latest` for anything you depend on.
+
+**Check an existing setup**: the setup wizard's **verify current setup** button checks that labber
+works with it, without changing anything. It covers the token, effective permissions, storage,
+golden templates and console sign-in.
+
+**Other ways to run it**
+- **k3s / OpenShift**:
+  1. `kubectl apply -f k8s/pvc.yaml`.
+  2. Fill in `k8s/secret-example.yaml` with real values and apply it as a Secret. Don't commit the
+     filled-in version.
+  3. `kubectl apply -f k8s/deployment.yaml`.
+- **From source**: `docker build -t labber-pve .`, then use `labber-pve` as the image in step 2.
 
 ## Lab YAML schema
 
