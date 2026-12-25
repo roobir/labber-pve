@@ -142,7 +142,7 @@ From nothing to a running lab in about ten minutes.
 password is typed at a prompt, so it never lands in your shell history:
 
 ```bash
-read -rsp 'labber password: ' PW; echo
+read -rsp 'labber password: ' PW; export PW; echo
 HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.3 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
 printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand -hex 32)" > labber.env && chmod 600 labber.env
 ```
