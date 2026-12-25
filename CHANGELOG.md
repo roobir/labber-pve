@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.3
+
+### Security
+- One malformed websocket message from a signed-in user (any role) could stop
+  labber: every console, runbook run and lab operation ended, and everyone was
+  signed out. Messages are now checked, and an error stays with the client that
+  caused it. Console input is limited to 1 MiB per message.
+
+### Fixed
+- **labber starts on a new Docker or Podman volume.** The data folder in the
+  image belonged to root, so the quick start in the README stopped with
+  "EACCES: permission denied, mkdir '/labs/...'".
+
+### Upgrading
+- Pull `:0.7.3` and restart. Existing data stays as it is.
+- If the quick start failed before, remove the volume that it left behind and
+  start again: `docker rm -f labber-pve; docker volume rm labber-labs`. Only do
+  this if labber never worked on that volume, because it deletes the data in it.
+
 ## 0.7.2
 
 ### Security

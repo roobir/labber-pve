@@ -34,9 +34,11 @@ COPY runbooks ./runbooks
 # UID but always keeps them in the root group (gid 0) -- group-own
 # everything and make it group-writable so that works, rather than assuming
 # a fixed UID the way plain Docker/Podman/vanilla k3s would tolerate.
-RUN mkdir -p /labs/.state && \
-    chgrp -R 0 /app /labs && \
-    chmod -R g=u /app /labs
+RUN mkdir -p /out/labs/.state && \
+    chown -R 1001:0 /out/labs && \
+    chmod -R 0775 /out/labs && \
+    chgrp -R 0 /app && \
+    chmod -R g=u /app
 
 # Final image: just the files above (ownership and permissions are carried
 # over by COPY), so there is no RUN step left to emulate on another platform.
@@ -53,7 +55,10 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v*
 
 COPY --from=build /app /app
-COPY --from=build /labs /labs
+# The parent folder is copied, not /out/labs itself: Docker gives a folder that it
+# creates to root, mode 0755, and a new volume takes that over, so labber could not
+# write to it. A folder inside a copied one keeps its owner.
+COPY --from=build /out/ /
 
 # LABBER_COMMIT: the git commit the image is built from (the GitHub workflow passes
 # it), shown in Settings -> About.

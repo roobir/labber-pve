@@ -53,6 +53,7 @@ const mgmtLeases = require('./lib/mgmt-net/leases');
 const backupSchedule = require('./lib/backup/schedule');
 const { auditMiddleware } = require('./lib/audit/middleware');
 const { sameOriginGuard, crossSiteReason } = require('./lib/same-origin');
+const { watchErrors } = require('./lib/ws-message');
 
 hostStats.start();
 seedBuiltins();
@@ -183,7 +184,9 @@ app.use((err, req, res, next) => {
 // nosemgrep: problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server -- plain HTTP inside the container; TLS is terminated by the ingress / reverse proxy in front
 const server = http.createServer(app);
 const WS_PATHS = ['/ws/console', '/ws/lab', '/ws/runbook'];
-const wss = new WebSocketServer({ noServer: true });
+// 2 MiB per message: far above any real browser message (a pasted config is
+// the largest), far below ws's 100 MiB default an abusive client could send.
+const wss = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024 });
 attachHeartbeat(wss, Number(process.env.WS_HEARTBEAT_MS) || undefined); // keep live logs/consoles open through proxy idle timeouts
 
 // express-session needs a res-like object to hook into; the upgrade request
@@ -219,7 +222,18 @@ const WS_HANDLERS = {
   '/ws/runbook': handleRunbookConnection,
 };
 
-wss.on('connection', (ws, req) => WS_HANDLERS[req.url](ws, req));
+wss.on('connection', (ws, req) => {
+  watchErrors(ws, req.url);
+  WS_HANDLERS[req.url](ws, req);
+});
+
+// Last resort: a promise rejection nobody handled is logged instead of ending
+// the process (Node's default), which would drop every console, runbook run,
+// lab operation and in-memory session at once. Code paths still handle their
+// own errors; this only keeps one missed path from becoming an outage.
+process.on('unhandledRejection', (err) => {
+  console.error(`unhandled rejection (kept running): ${err && err.stack ? err.stack : err}`);
+});
 
 // Node's own default requestTimeout (5m) was silently killing large qcow2/iso
 // template uploads with a 408 -- independent of, and downstream of, every
