@@ -16,7 +16,6 @@ const { buildPublicRoutes } = require('./lib/public-routes');
 const { buildApiRelayRoutes } = require('./lib/api-relay');
 const { handleConnection: handleConsoleConnection } = require('./lib/console-bridge');
 const guiProxy = require('./lib/gui-proxy');
-const { handleConnection: handleLabConnection } = require('./lib/lab-bridge');
 const { handleConnection: handleRunbookConnection } = require('./lib/runbook-bridge');
 const { seedBuiltins } = require('./lib/runbooks/seed');
 const { attachHeartbeat } = require('./lib/ws-heartbeat');
@@ -54,6 +53,13 @@ const backupSchedule = require('./lib/backup/schedule');
 const { auditMiddleware } = require('./lib/audit/middleware');
 const { sameOriginGuard, crossSiteReason } = require('./lib/same-origin');
 const { watchErrors } = require('./lib/ws-message');
+const shutdown = require('./lib/shutdown');
+const asyncLock = require('./lib/async-lock');
+const labBridge = require('./lib/lab-bridge');
+const runs = require('./lib/runbooks/runs');
+const templateBuilder = require('./lib/template-builder');
+const backupRun = require('./lib/backup/run');
+const backupRestore = require('./lib/backup/restore');
 
 hostStats.start();
 seedBuiltins();
@@ -74,6 +80,8 @@ const app = express();
 if (process.env.TRUST_PROXY) {
   app.set('trust proxy', parseInt(process.env.TRUST_PROXY, 10) || 1);
 }
+
+app.use(shutdown.countChanges);
 
 // Mounted before express.json() below, deliberately -- an /api/relay/*
 // request's body must reach lib/api-relay.js as an untouched raw stream so
@@ -217,7 +225,7 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 const WS_HANDLERS = {
-  '/ws/lab': handleLabConnection,
+  '/ws/lab': labBridge.handleConnection,
   '/ws/console': handleConsoleConnection,
   '/ws/runbook': handleRunbookConnection,
 };
@@ -256,3 +264,17 @@ server.listen(PORT, () => {
 guiProxy.start();
 mgmtLeases.start(); // Settings -> Lab management network: lease/health poll, idle unless the gateway is deployed
 backupSchedule.start(); // Settings -> Backup's monthly / weekly backups (lib/backup/schedule.js)
+
+// SIGTERM from docker, podman, Kubernetes or systemd: finish what runs, then go.
+const STOPPED = 'cut short: labber was stopped';
+shutdown.onSignals({
+  servers: [server, guiProxy.server],
+  wss,
+  work: [
+    { name: 'runbook(s)', count: runs.runningCount, abort: () => runs.abortAll(STOPPED) },
+    { name: 'lab operation(s)', count: labBridge.runningCount, cut: () => labBridge.recordCut(STOPPED) },
+    { name: 'template build(s)', count: templateBuilder.runningJobs },
+    { name: 'backup or restore', count: () => Number(backupRun.isRunning() || backupRestore.isRunning()) },
+    { name: 'step(s) on Proxmox', count: asyncLock.activeCount },
+  ],
+});

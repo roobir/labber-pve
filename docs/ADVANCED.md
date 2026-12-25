@@ -317,3 +317,24 @@ The log is kept in memory (last 5000 lines of each lab's latest operation), so
 a restart of the app clears it; the Runs tab remains the permanent record. If
 your proxy still cuts connections, raise its WebSocket timeout (nginx:
 `proxy_read_timeout 3600s;`).
+
+## Stopping and updating while something runs
+
+When its container stops, labber takes no new work and waits up to 8 seconds
+for what is running: lab operations, runbooks, template builds, backups and
+uploads. With nothing running it stops at once.
+
+What does not finish in time is cut short. The activity log names the lab
+operations and who started them, the Runs tab names the runbooks. Press deploy
+or bootstrap again to continue; an upload has to start over.
+
+To give longer work a chance, raise both limits, the container's one highest:
+
+| Runs on | labber waits | The container may take |
+|---|---|---|
+| Docker | `-e STOP_WAIT_SECONDS=50` | `--stop-timeout 60` |
+| Podman | `-e STOP_WAIT_SECONDS=50` | `--stop-timeout 60` |
+| Kubernetes | `STOP_WAIT_SECONDS: "50"` | `terminationGracePeriodSeconds: 60` |
+
+A deploy with its runbooks can take many minutes, so it is still best to
+update when no lab is being built.

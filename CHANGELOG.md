@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.4
+
+### Fixed
+- **labber stops cleanly.** It ignored the signal to stop, so every stop and
+  update took 10 seconds or more and then ended labber in the middle of its
+  work. It now stops at once when nothing runs. Otherwise it waits up to 8
+  seconds for lab operations, runbooks, template builds, backups and uploads.
+- A lab operation that is still cut short is now in the activity log as failed,
+  with who started it. A runbook ends as aborted, with the reason.
+
+### Added
+- `STOP_WAIT_SECONDS`: how long to wait for running work. See
+  [Stopping and updating while something runs](docs/ADVANCED.md#stopping-and-updating-while-something-runs).
+- `SECURITY.md`: how to report a vulnerability privately.
+
+### Upgrading
+- Pull `:0.7.4` and restart. Existing data stays as it is.
+- Kubernetes: the example manifest now gives labber a minute to stop, and
+  replaces the pod instead of running two on one data volume for a moment.
+
 ## 0.7.3
 
 ### Security

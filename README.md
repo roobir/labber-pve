@@ -143,7 +143,7 @@ password is typed at a prompt, so it never lands in your shell history:
 
 ```bash
 read -rsp 'labber password: ' PW; export PW; echo
-HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.3 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
+HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.4 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
 printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand -hex 32)" > labber.env && chmod 600 labber.env
 ```
 
@@ -151,7 +151,7 @@ printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand
 
 ```bash
 docker run -d --name labber-pve --restart unless-stopped --env-file labber.env \
-  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs ghcr.io/roobir/labber-pve:0.7.3
+  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs ghcr.io/roobir/labber-pve:0.7.4
 ```
 
 Use `--env-file`, not `-e`: the hash contains `$` signs that a shell would expand.
@@ -375,8 +375,7 @@ appliance management interfaces:
   trade-off for a lab tool — protect the host and the `/labs` volume
   accordingly). Secrets are masked in runbook logs and run history.
 - **Runbooks run commands on your devices** with the credentials you
-  point them at. Every logged-in user can run, edit and lock runbooks;
-  there are no per-user roles.
+  point them at. Operators and admins can run, edit and lock runbooks.
 - **TLS to lab appliances is not verified** (`rejectUnauthorized:
   false`) — self-signed certs are the norm on appliance management
   interfaces.
