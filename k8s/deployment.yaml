@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: labber-pve
-          image: ghcr.io/roobir/labber-pve:0.7.2 # pinned version; bump on upgrade
+          image: ghcr.io/roobir/labber-pve:0.7.3 # pinned version; bump on upgrade
           ports:
             - containerPort: 8080
             - containerPort: 8081 # lib/gui-proxy.js -- embedded node-GUI reverse proxy, off (404s) until Settings' GUI domain is set

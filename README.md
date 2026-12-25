@@ -143,7 +143,7 @@ password is typed at a prompt, so it never lands in your shell history:
 
 ```bash
 read -rsp 'labber password: ' PW; echo
-HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.2 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
+HASH=$(docker run --rm -e PW ghcr.io/roobir/labber-pve:0.7.3 node -e "console.log(require('bcryptjs').hashSync(process.env.PW, 10))"); unset PW
 printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand -hex 32)" > labber.env && chmod 600 labber.env
 ```
 
@@ -151,7 +151,7 @@ printf 'DASHBOARD_PASSWORD_HASH=%s\nSESSION_SECRET=%s\n' "$HASH" "$(openssl rand
 
 ```bash
 docker run -d --name labber-pve --restart unless-stopped --env-file labber.env \
-  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs ghcr.io/roobir/labber-pve:0.7.2
+  -p 8080:8080 -p 8081:8081 -v labber-labs:/labs ghcr.io/roobir/labber-pve:0.7.3
 ```
 
 Use `--env-file`, not `-e`: the hash contains `$` signs that a shell would expand.
