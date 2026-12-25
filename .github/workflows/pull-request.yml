@@ -1,0 +1,48 @@
+name: Checks
+
+# Runs on every pull request. "gate" is the check to require on main.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24 }
+      - run: npm ci --omit=optional --ignore-scripts
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  # Builds the image, starts it on a new volume, and stops it: it must answer, and stop by itself.
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: docker build -t labber-pve:ci .
+      - run: bash test/container.sh labber-pve:ci
+
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [tests, container]
+    if: always()
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ needs.tests.result }} ${{ needs.container.result }}
+        run: |
+          echo "$RESULTS"
+          [ "$RESULTS" = "success success" ]
